@@ -4,6 +4,8 @@ from hmac import compare_digest
 from fastapi import HTTPException, Request
 from fastapi.templating import Jinja2Templates
 
+from app.core.categories import CATEGORY_EMOJI, EXPENSE_CATEGORIES, SUBSCRIPTION_CATEGORIES
+
 CSRF_SESSION_KEY = "csrf_token"
 CSRF_HEADER = "x-csrf-token"
 CSRF_FORM_FIELD = "csrf_token"
@@ -19,6 +21,9 @@ def get_csrf_token(request: Request) -> str:
 
 def configure_templates(templates: Jinja2Templates) -> Jinja2Templates:
     templates.env.globals["csrf_token"] = get_csrf_token
+    templates.env.globals["EXPENSE_CATEGORIES"] = EXPENSE_CATEGORIES
+    templates.env.globals["SUBSCRIPTION_CATEGORIES"] = SUBSCRIPTION_CATEGORIES
+    templates.env.globals["CATEGORY_EMOJI"] = CATEGORY_EMOJI
     return templates
 
 

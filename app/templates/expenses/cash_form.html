@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Gasto en Efectivo{% endblock %}
 
 {% block content %}
@@ -28,7 +31,7 @@
   </div>
   {% else %}
   <form method="post" action="/expenses/efectivo/nuevo" class="space-y-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    {{ csrf_field(request) }}
 
     <!-- Cuenta -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -68,42 +71,7 @@
     </div>
 
     <!-- Categoría -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-3">Categoría</label>
-      <div class="grid grid-cols-4 gap-2" x-data="{ selected: 'Otro' }">
-        {% set categories = [
-        ('Alimentación','🍔'),
-        ('Mandado','🛒'),
-        ('Carro','🚗'),
-        ('Gasolina','⛽'),
-        ('Entretenimiento','🎬'),
-        ('Salud','💊'),
-        ('Ropa','👕'),
-        ('Tecnología','💻'),
-        ('Hogar','🏠'),
-        ('Café','☕'),
-        ('Educación','🎓'),
-        ('Cita Bby','💑'),
-        ('Vacaciones', '🌴'),
-        ('Servicios', '⚡'),
-        ('Regalos', '🎁'),
-        ('Seguros/Mtto', '🛡️'),
-        ('Otro','📦')
-        ] %}
-        {% for cat, emoji in categories %}
-        <label class="cursor-pointer">
-          <input type="radio" name="category" value="{{ cat }}" class="sr-only" {% if cat=='Otro' %}checked{% endif %}
-            x-on:change="selected = '{{ cat }}'">
-          <div class="flex flex-col items-center gap-1 p-2 rounded-xl border transition" :class="selected === '{{ cat }}'
-                             ? 'bg-sky-500/10 border-sky-500/50 text-sky-400'
-                             : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'">
-            <span class="text-xl">{{ emoji }}</span>
-            <span class="text-[10px] font-medium text-center leading-tight">{{ cat }}</span>
-          </div>
-        </label>
-        {% endfor %}
-      </div>
-    </div>
+    {{ category_picker(exclude=["Inversión"]) }}
 
     <!-- Notas -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -112,10 +80,7 @@
                              focus:outline-none focus:border-sky-500 transition resize-none"></textarea>
     </div>
 
-    <button type="submit"
-      class="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3.5 rounded-xl transition">
-      Guardar gasto en efectivo
-    </button>
+    {{ button("Guardar gasto en efectivo") }}
   </form>
   {% endif %}
 </div>

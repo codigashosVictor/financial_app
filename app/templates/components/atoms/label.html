@@ -1,0 +1,10 @@
+{#
+  Etiqueta de campo.
+  Uso: {{ field_label("Notas", optional=true) }}
+#}
+{% macro field_label(text, optional=false, for_=none, spacing="mb-2") -%}
+<label{% if for_ %} for="{{ for_ }}"{% endif %} class="block text-xs font-medium text-slate-400 {{ spacing }}">
+  {{- text -}}
+  {%- if optional %} <span class="text-slate-600">— opcional</span>{% endif -%}
+</label>
+{%- endmacro %}

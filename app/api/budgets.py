@@ -3,53 +3,12 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from app.core.csrf import configure_templates, verify_csrf
 from app.db.supabase_client import get_supabase
+from app.core.categories import CATEGORY_NAMES, category_emoji
 from app.core.clock import today as get_today
 from datetime import date
 
 router = APIRouter()
 templates = configure_templates(Jinja2Templates(directory="app/templates"))
-
-CATEGORIES = [
-    "Alimentación", 
-    "Transporte", 
-    "Entretenimiento",
-    "Salud", 
-    "Ropa",
-    "Tecnología",
-    "Hogar",
-    "Café",
-    "Educación",
-    "Cita Bby",
-    "Vacaciones",
-    "Servicios",
-    "Regalos",
-    "Seguros/Mtto",
-    "Inversión",
-    "Gasolina",
-    "Mandado",
-    "Otro"
-]
-
-CAT_EMOJI = {
-    "Alimentación": "🍔", 
-    "Transporte": "🚗", 
-    "Entretenimiento": "🎬", 
-    "Inversión": "📈",
-    "Salud": "💊", 
-    "Ropa": "👕", 
-    "Tecnología": "💻",
-    "Hogar": "🏠",
-    "Café": "☕",
-    "Educación": "🎓",
-    "Cita Bby": "💑", 
-    "Vacaciones": "🌴", 
-    "Servicios": "⚡", 
-    "Regalos": "🎁", 
-    "Seguros/Mtto": "🛡️", 
-    "Gasolina": "⛽",
-    "Mandado": "🛒",
-    "Otro": "📦"
-}
 
 def require_user(request: Request):
     return request.session.get("user")
@@ -90,7 +49,7 @@ async def budgets_page(request: Request):
     total_budgeted = 0
     total_spent    = 0
 
-    for cat in CATEGORIES:
+    for cat in CATEGORY_NAMES:
         budget  = budgets_map.get(cat)
         spent   = spent_map.get(cat, 0)
         budgeted = budget["amount"] if budget else 0
@@ -101,7 +60,7 @@ async def budgets_page(request: Request):
 
         categories.append({
             "name":      cat,
-            "emoji":     CAT_EMOJI[cat],
+            "emoji":     category_emoji(cat),
             "budgeted":  budgeted,
             "spent":     round(spent, 2),
             "remaining": round(budgeted - spent, 2),
@@ -136,7 +95,7 @@ async def save_budget(
     supabase  = get_supabase(user["access_token"])
     form_data = await request.form()
 
-    for cat in CATEGORIES:
+    for cat in CATEGORY_NAMES:
         key = f"budget_{cat}"
         val = form_data.get(key, "").strip()
 
@@ -233,7 +192,7 @@ async def budgets_data(request: Request):
 
         result.append({
             "category": cat,
-            "emoji":    CAT_EMOJI.get(cat, "📦"),
+            "emoji":    category_emoji(cat),
             "budgeted": budgeted,
             "spent":    round(spent, 2),
             "pct":      min(pct, 100),

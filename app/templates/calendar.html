@@ -366,10 +366,7 @@
       },
 
       catEmoji(cat) {
-        const map = {
-          'Alimentación': '🍔', 'Transporte': '🚗', 'Entretenimiento': '🎬',
-          'Salud': '💊', 'Ropa': '👕', 'Tecnología': '💻', 'Hogar': '🏠', 'Café': '☕', 'Otro': '📦'
-        }
+        const map = {{ CATEGORY_EMOJI|tojson }}
         return map[cat] || '📦'
       }
     }

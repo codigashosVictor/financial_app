@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Nueva Suscripción{% endblock %}
 
 {% block content %}
@@ -17,8 +20,8 @@
   <div class="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{{ error }}</div>
   {% endif %}
 
-  <form method="post" class="space-y-4" x-data="{ selected: 'Entretenimiento' }">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  <form method="post" class="space-y-4">
+    {{ csrf_field(request) }}
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
       <div>
@@ -55,29 +58,9 @@
     </div>
 
     <!-- Categoría -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-3">Categoría</label>
-      <div class="grid grid-cols-4 gap-2">
-        {% for cat, emoji in [('Alimentación','🍔'),('Transporte','🚗'),('Entretenimiento','🎬'),
-        ('Salud','💊'),('Ropa','👕'),('Tecnología','💻'),('Hogar','🏠'),('Café','☕'),('Otro','📦')] %}
-        <label class="cursor-pointer">
-          <input type="radio" name="category" value="{{ cat }}" class="sr-only" {% if cat=='Entretenimiento' %}checked{%
-            endif %} x-on:change="selected = '{{ cat }}'">
-          <div class="flex flex-col items-center gap-1 p-2 rounded-xl border transition" :class="selected === '{{ cat }}'
-                             ? 'bg-sky-500/10 border-sky-500/50 text-sky-400'
-                             : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'">
-            <span class="text-xl">{{ emoji }}</span>
-            <span class="text-[10px] font-medium text-center leading-tight">{{ cat }}</span>
-          </div>
-        </label>
-        {% endfor %}
-      </div>
-    </div>
+    {{ category_picker(categories=SUBSCRIPTION_CATEGORIES, selected="Entretenimiento") }}
 
-    <button type="submit"
-      class="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3.5 rounded-xl transition">
-      Guardar suscripción
-    </button>
+    {{ button("Guardar suscripción") }}
   </form>
 </div>
 {% endblock %}

@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Nuevo Plan MSI{% endblock %}
 
 {% block content %}
-<div class="px-4 pt-6 max-w-lg mx-auto" x-data="{ total: 0, months: 3, monthly: 0, selected: 'Tecnología',
+<div class="px-4 pt-6 max-w-lg mx-auto" x-data="{ total: 0, months: 3, monthly: 0,
                 calcMonthly() { this.monthly = this.months > 0 ? (this.total / this.months).toFixed(2) : 0 } }">
 
   <div class="flex items-center gap-3 mb-6">
@@ -15,7 +18,7 @@
   </div>
 
   <form method="post" class="space-y-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    {{ csrf_field(request) }}
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
       <div>
@@ -87,46 +90,9 @@
     </div>
 
     <!-- Categoría -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-3">Categoría</label>
-      <div class="grid grid-cols-4 gap-2">
-        {% for cat, emoji in [
-        ('Alimentación','🍔'),
-        ('Mandado','🛒'),
-        ('Carro','🚗'),
-        ('Gasolina','⛽'),
-        ('Entretenimiento','🎬'),
-        ('Salud','💊'),
-        ('Ropa','👕'),
-        ('Tecnología','💻'),
-        ('Hogar','🏠'),
-        ('Café','☕'),
-        ('Educación','🎓'),
-        ('Cita Bby','💑'),
-        ('Vacaciones', '🌴'),
-        ('Servicios', '⚡'),
-        ('Regalos', '🎁'),
-        ('Seguros/Mtto', '🛡️'),
-        ('Inversión', '📈'),
-        ('Otro','📦')] %}
-        <label class="cursor-pointer">
-          <input type="radio" name="category" value="{{ cat }}" class="sr-only" {% if cat=='Tecnología' %}checked{%
-            endif %} x-on:change="selected = '{{ cat }}'">
-          <div class="flex flex-col items-center gap-1 p-2 rounded-xl border transition" :class="selected === '{{ cat }}'
-                             ? 'bg-sky-500/10 border-sky-500/50 text-sky-400'
-                             : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'">
-            <span class="text-xl">{{ emoji }}</span>
-            <span class="text-[10px] font-medium text-center leading-tight">{{ cat }}</span>
-          </div>
-        </label>
-        {% endfor %}
-      </div>
-    </div>
+    {{ category_picker(selected="Tecnología") }}
 
-    <button type="submit"
-      class="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3.5 rounded-xl transition">
-      Crear plan MSI
-    </button>
+    {{ button("Crear plan MSI") }}
   </form>
 </div>
 {% endblock %}

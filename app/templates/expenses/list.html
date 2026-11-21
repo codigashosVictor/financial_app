@@ -57,27 +57,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-lg shrink-0">
-            {% set cat_emoji = {
-            'Alimentación': '🍔',
-            'Mandado': '🛒',
-            'Carro': '🚗',
-            'Gasolina': '⛽',
-            'Entretenimiento': '🎬',
-            'Salud': '💊',
-            'Ropa': '👕',
-            'Tecnología': '💻',
-            'Hogar': '🏠',
-            'Café': '☕',
-            'Educación': '🎓',
-            'Cita Bby': '💑',
-            'Vacaciones': '🌴',
-            'Servicios': '⚡',
-            'Regalos': '🎁',
-            'Seguros/Mtto': '🛡️',
-            'Inversión': '📈',
-            'Otro': '📦',
-            } %}
-            {{ cat_emoji.get(exp.category, '📦') }}
+            {{ CATEGORY_EMOJI.get(exp.category, '📦') }}
           </div>
           <div class="min-w-0">
             <p class="text-sm font-medium text-white truncate">{{ exp.merchant or "Sin nombre" }}</p>
