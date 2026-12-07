@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
 {% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
 {% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Nuevo Plan MSI{% endblock %}
 
@@ -20,46 +24,39 @@
   <form method="post" class="space-y-4">
     {{ csrf_field(request) }}
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">¿Qué compraste?</label>
-        <input type="text" name="name" required placeholder="iPhone 16 Pro, Laptop, Refrigerador..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                              placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("¿Qué compraste?") }}
+        {{ input("name", placeholder="iPhone 16 Pro, Laptop, Refrigerador...", required=true) }}
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Tarjeta</label>
-        <select name="card_id" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                               focus:outline-none focus:border-sky-500 transition">
-          {% for card in cards %}
-          <option value="{{ card.id }}">{{ card.name }}</option>
+        {{ field_label("Tarjeta") }}
+        {% call select("card_id", required=true) %}
+          {% for c in cards %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
           {% endfor %}
-        </select>
+        {% endcall %}
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Fecha de compra</label>
-        <input type="date" name="start_date" required value="{{ today }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                              focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("Fecha de compra") }}
+        {{ input("start_date", type="date", value=today, required=true) }}
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Calculadora MSI -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Calculadora MSI</p>
 
       <div>
-        <label class="block text-xs text-slate-500 mb-2">Monto total de la compra</label>
-        <div class="relative">
-          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-          <input type="number" name="total_amount" required step="0.01" min="0" placeholder="0.00" x-model="total"
-            @input="calcMonthly()" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white
-                                  placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
-        </div>
+        {{ field_label("Monto total de la compra", tone="muted") }}
+        {{ input("total_amount", type="number", prefix="$", placeholder="0.00", required=true, step="0.01", min="0",
+                 **{"x-model": "total", "@input": "calcMonthly()"}) }}
       </div>
 
       <div>
-        <label class="block text-xs text-slate-500 mb-2">Número de meses</label>
+        {{ field_label("Número de meses", tone="muted") }}
         <div class="grid grid-cols-5 gap-2">
           {% for m in [3, 6, 9, 12, 13, 18] %}
           <label class="cursor-pointer">
@@ -87,7 +84,7 @@
           <p class="text-lg font-bold text-white" x-text="months + ' meses'"></p>
         </div>
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Categoría -->
     {{ category_picker(selected="Tecnología") }}

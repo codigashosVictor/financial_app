@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/panel.html" import panel %}
 {% block title %}Pagos — {{ card.name }}{% endblock %}
 
 {% block content %}
@@ -66,40 +71,29 @@
   </div>
 
   <!-- Register payment form -->
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6">
+  {% call panel("p-5 mb-6") %}
     <h3 class="text-sm font-semibold text-white mb-4">Registrar pago</h3>
     <form method="post" action="/card-payments/{{ card.id }}/nuevo">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      {{ csrf_field(request) }}
       <input type="hidden" name="billing_period" value="{{ selected_period }}">
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-slate-500 mb-1">Monto *</label>
-          <input type="number" name="amount" min="0.01" step="0.01" required
-            placeholder="0.00"
-            class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                   px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+          {{ field_label("Monto *", tone="muted", spacing="mb-1") }}
+          {{ input("amount", type="number", placeholder="0.00", size="sm", required=true, min="0.01", step="0.01") }}
         </div>
         <div>
-          <label class="block text-xs text-slate-500 mb-1">Fecha de pago *</label>
-          <input type="date" name="payment_date" value="{{ today }}" required
-            class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                   px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+          {{ field_label("Fecha de pago *", tone="muted", spacing="mb-1") }}
+          {{ input("payment_date", type="date", value=today, size="sm", required=true) }}
         </div>
         <div>
-          <label class="block text-xs text-slate-500 mb-1">Notas</label>
-          <input type="text" name="notes" placeholder="Opcional"
-            class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                   px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+          {{ field_label("Notas", tone="muted", spacing="mb-1") }}
+          {{ input("notes", placeholder="Opcional", size="sm") }}
         </div>
-        <button type="submit"
-          class="w-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium
-                 py-2.5 rounded-xl transition">
-          Registrar pago
-        </button>
+        {{ button("Registrar pago", size="sm") }}
       </div>
     </form>
-  </div>
+  {% endcall %}
 
   <!-- Payments list -->
   <h3 class="text-sm font-semibold text-slate-400 mb-3">Pagos registrados</h3>
@@ -119,7 +113,7 @@
       </div>
       <form method="post" action="/card-payments/{{ payment.id }}/eliminar"
         onsubmit="return confirm('¿Eliminar este pago?')">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        {{ csrf_field(request) }}
         <button type="submit"
           class="text-xs text-red-400/60 hover:text-red-400 border border-red-500/20
                  hover:border-red-500/40 px-3 py-1.5 rounded-xl transition">

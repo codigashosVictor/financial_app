@@ -1,0 +1,18 @@
+{#
+  Clases compartidas por input, select y textarea.
+  Tamaños: md (formularios dedicados), sm (formularios dentro de listas), xs (acciones inline).
+#}
+{% set FIELD_BASE = "bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" %}
+{# Padding vertical + tamaño de texto; el horizontal va aparte para que el prefijo "$" lo pueda reemplazar. #}
+{% set FIELD_SIZES = {
+  "md": "py-3 text-sm",
+  "sm": "py-2.5 text-sm",
+  "xs": "py-2 text-xs",
+} %}
+{% set FIELD_PX = {"md": "px-4", "sm": "px-4", "xs": "px-3"} %}
+
+{%- macro field_attrs(attrs) -%}
+  {%- for attr, val in attrs.items() if val is not false and val is not none -%}
+    {{ " " }}{{ attr }}{% if val is not sameas true %}="{{ val }}"{% endif %}
+  {%- endfor -%}
+{%- endmacro %}

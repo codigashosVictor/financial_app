@@ -1,6 +1,8 @@
 {#
   Botón base.
+  - `variant`: primary | secondary | danger. `size`: md (formularios dedicados) | sm (formularios dentro de listas).
   Uso: {{ button("Guardar gasto") }}
+       {{ button("Guardar ingreso", size="sm") }}
        {{ button("Cancelar", variant="secondary", type="button", **{"x-on:click": "open = false"}) }}
 #}
 {% set BUTTON_VARIANTS = {
@@ -8,10 +10,14 @@
   "secondary": "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700",
   "danger":    "bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20",
 } %}
+{% set BUTTON_SIZES = {
+  "md": "font-semibold py-3.5",
+  "sm": "text-sm font-medium py-2.5",
+} %}
 
-{% macro button(label, type="submit", variant="primary", full=true, class="") -%}
+{% macro button(label, type="submit", variant="primary", size="md", full=true, class="") -%}
 <button type="{{ type }}"
-  class="{{ 'w-full ' if full }}{{ BUTTON_VARIANTS[variant] }} font-semibold py-3.5 rounded-xl transition {{ class }}"
+  class="{{ 'w-full ' if full }}{{ BUTTON_VARIANTS[variant] }} {{ BUTTON_SIZES[size] }} rounded-xl transition {{ class }}"
   {%- for attr, value in kwargs.items() %} {{ attr }}="{{ value }}"{% endfor %}>
   {{ label }}
 </button>

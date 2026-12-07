@@ -1,0 +1,10 @@
+{#
+  Superficie/contenedor de sección (se llama panel para no chocar con la variable `card` de tarjetas).
+  Uso: {% call panel() %} ...contenido... {% endcall %}
+       {% call panel("p-4 space-y-4") %} ... {% endcall %}
+#}
+{% macro panel(class="p-4") -%}
+<div class="bg-slate-900 border border-slate-800 rounded-2xl {{ class }}">
+  {{ caller() }}
+</div>
+{%- endmacro %}

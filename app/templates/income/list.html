@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/panel.html" import panel %}
+{% from "components/atoms/select.html" import select %}
 {% block title %}Ingresos{% endblock %}
 
 {% block content %}
@@ -22,72 +28,53 @@
     <p class="text-2xl font-bold text-emerald-400">${{ "{:,.2f}".format(total_income) }}</p>
   </div>
 
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-4">
+  {% call panel("p-5 mb-4") %}
     <h3 class="text-sm font-semibold text-white mb-4">Nomina semanal automatica</h3>
     <form method="post" action="/income/configurar-nomina" class="grid grid-cols-2 gap-3">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      {{ csrf_field(request) }}
       <input type="hidden" name="period" value="{{ period }}">
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Monto semanal</label>
-        <input type="number" name="weekly_amount" min="0.01" step="0.01"
-          value="{{ payroll_rule.weekly_amount }}"
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Monto semanal", tone="muted", spacing="mb-1") }}
+        {{ input("weekly_amount", type="number", value=payroll_rule.weekly_amount, size="sm", min="0.01", step="0.01") }}
       </div>
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Dia de pago</label>
-        <select name="payday_weekday"
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Dia de pago", tone="muted", spacing="mb-1") }}
+        {% call select("payday_weekday", size="sm") %}
           {% set weekdays = [(0, 'Lunes'), (1, 'Martes'), (2, 'Miercoles'), (3, 'Jueves'), (4, 'Viernes'), (5, 'Sabado'), (6, 'Domingo')] %}
           {% for val, label in weekdays %}
           <option value="{{ val }}" {% if payroll_rule.payday_weekday == val %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
-        </select>
+        {% endcall %}
       </div>
       <div class="col-span-2">
-        <button type="submit"
-          class="w-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium py-2.5 rounded-xl transition">
-          Actualizar regla automatica
-        </button>
+        {{ button("Actualizar regla automatica", size="sm") }}
       </div>
     </form>
-  </div>
+  {% endcall %}
 
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6">
+  {% call panel("p-5 mb-6") %}
     <h3 class="text-sm font-semibold text-white mb-4">Registrar ingreso</h3>
     <form method="post" action="/income/nuevo" class="space-y-3">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      {{ csrf_field(request) }}
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Fuente *</label>
-        <input type="text" name="source" required placeholder="Nomina, Freelance, Venta..."
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Fuente *", tone="muted", spacing="mb-1") }}
+        {{ input("source", placeholder="Nomina, Freelance, Venta...", size="sm", required=true) }}
       </div>
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Monto *</label>
-        <input type="number" name="amount" required min="0.01" step="0.01" placeholder="0.00"
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Monto *", tone="muted", spacing="mb-1") }}
+        {{ input("amount", type="number", placeholder="0.00", size="sm", required=true, min="0.01", step="0.01") }}
       </div>
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Fecha *</label>
-        <input type="date" name="income_date" value="{{ today }}" required
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Fecha *", tone="muted", spacing="mb-1") }}
+        {{ input("income_date", type="date", value=today, size="sm", required=true) }}
       </div>
       <div>
-        <label class="block text-xs text-slate-500 mb-1">Notas</label>
-        <input type="text" name="notes" placeholder="Opcional"
-          class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl
-                 px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-sky-500">
+        {{ field_label("Notas", tone="muted", spacing="mb-1") }}
+        {{ input("notes", placeholder="Opcional", size="sm") }}
       </div>
-      <button type="submit"
-        class="w-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium py-2.5 rounded-xl transition">
-        Guardar ingreso
-      </button>
+      {{ button("Guardar ingreso", size="sm") }}
     </form>
-  </div>
+  {% endcall %}
 
   <h3 class="text-sm font-semibold text-slate-400 mb-3">Ingresos registrados</h3>
   {% if incomes %}
@@ -108,7 +95,7 @@
         <p class="text-sm font-bold text-emerald-400">${{ "{:,.2f}".format(income.amount) }}</p>
         {% if income.is_projected %}
         <form method="post" action="/income/{{ income.id }}/ajustar" class="mt-1 flex items-center gap-1">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          {{ csrf_field(request) }}
           <input type="number" name="amount" min="0.01" step="0.01"
             value="{{ income.amount }}"
             class="w-20 bg-slate-800 border border-slate-700 text-white rounded-lg px-2 py-1 text-xs">
@@ -120,7 +107,7 @@
         {% endif %}
         <form method="post" action="/income/{{ income.id }}/eliminar" class="mt-1"
           onsubmit="return confirm('¿Eliminar este ingreso?')">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          {{ csrf_field(request) }}
           <button type="submit"
             class="text-xs text-red-400/60 hover:text-red-400 border border-red-500/20
                    hover:border-red-500/40 px-2.5 py-1 rounded-lg transition">

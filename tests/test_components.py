@@ -97,3 +97,61 @@ def test_all_templates_compile():
         for f in files:
             if f.endswith(".html"):
                 env.get_template(os.path.relpath(os.path.join(root, f), "app/templates"))
+
+
+def test_input_sizes_and_prefix_padding():
+    html = _render(
+        '{% from "components/atoms/input.html" import input %}'
+        '{{ input("a", prefix="$") }}|{{ input("b", size="xs") }}'
+    )
+    prefixed, small = html.split("|")
+    assert "pl-8 pr-4" in prefixed and "px-4" not in prefixed
+    assert {"px-3", "py-2", "text-xs"} <= set(small.split('class="')[1].split('"')[0].split())
+
+
+def test_input_without_name_for_alpine_only_fields():
+    html = _render(
+        '{% from "components/atoms/input.html" import input %}'
+        '{{ input(none, **{"x-model.number": "purchase.cost"}) }}'
+    )
+    assert "name=" not in html
+    assert 'x-model.number="purchase.cost"' in html
+
+
+def test_select_and_textarea():
+    html = _render(
+        '{% from "components/atoms/select.html" import select %}'
+        '{% from "components/atoms/textarea.html" import textarea %}'
+        '{% call select("card_id", required=true, size="sm") %}<option value="1">Amex</option>{% endcall %}'
+        '{{ textarea("notes", placeholder="Notas...") }}'
+    )
+    assert '<select name="card_id" required' in html
+    assert '<option value="1">Amex</option>' in html
+    assert "py-2.5" in html
+    assert '<textarea name="notes" rows="2" placeholder="Notas..."' in html
+    assert "resize-none" in html
+
+
+def test_panel_does_not_clash_with_card_context_variable():
+    html = _render(
+        '{% from "components/atoms/panel.html" import panel %}'
+        '{% call panel() %}{{ card.name if card else "nueva" }}{% endcall %}',
+        card={"name": "Amex"},
+    )
+    assert "Amex" in html
+    assert "rounded-2xl p-4" in html
+
+
+def test_field_label_hint_and_muted_tone():
+    html = _render(
+        '{% from "components/atoms/label.html" import field_label %}'
+        '{{ field_label("Día de corte", hint="¿Qué día?", tone="muted", spacing="mb-1") }}'
+    )
+    assert 'class="block text-xs text-slate-500 mb-1"' in html
+    assert '<span class="text-slate-600 ml-1">— ¿Qué día?</span>' in html
+
+
+def test_button_small_size():
+    html = _render('{% from "components/atoms/button.html" import button %}{{ button("Guardar", size="sm") }}')
+    assert "text-sm font-medium py-2.5" in html
+    assert "py-3.5" not in html

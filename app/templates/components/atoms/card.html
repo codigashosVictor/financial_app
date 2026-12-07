@@ -1,9 +1,0 @@
-{#
-  Superficie/contenedor de sección.
-  Uso: {% call card() %} ...contenido... {% endcall %}
-#}
-{% macro card(class="p-4") -%}
-<div class="bg-slate-900 border border-slate-800 rounded-2xl {{ class }}">
-  {{ caller() }}
-</div>
-{%- endmacro %}

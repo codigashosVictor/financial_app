@@ -1,6 +1,8 @@
 import google.generativeai as genai
-import json, base64
+import json, base64, logging
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 genai.configure(api_key=settings.GEMINI_API_KEY)
 
@@ -48,6 +50,7 @@ async def process_receipt_image(image_bytes: bytes, mime_type: str = "image/jpeg
                 raw = raw[4:]
         return json.loads(raw.strip())
     except json.JSONDecodeError:
-        return {"error": "No se pudo parsear la respuesta", "raw": response.text}
-    except Exception as e:
-        return {"error": str(e)}
+        return {"error": "No se pudo leer el ticket. Intenta con una foto más clara."}
+    except Exception:
+        logger.exception("Fallo al analizar ticket con Gemini")
+        return {"error": "No se pudo analizar el ticket. Intenta de nuevo."}

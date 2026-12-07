@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
 {% block title %}Patrimonio Neto{% endblock %}
 
 {% block content %}
@@ -60,10 +62,8 @@
       </div>
       <div class="flex items-center gap-2">
         <form method="post" action="/net-worth/cuentas/{{ account.id }}/saldo" class="flex-1 flex gap-2">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
-          <input type="number" name="balance" step="0.01" min="0" required placeholder="Nuevo saldo"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+          {{ csrf_field(request) }}
+          {{ input("balance", type="number", placeholder="Nuevo saldo", size="xs", required=true, step="0.01", min="0") }}
           <button type="submit"
             class="shrink-0 text-xs text-sky-400 border border-sky-500/20 hover:border-sky-500/50 px-3 py-2 rounded-xl transition">
             Actualizar
@@ -77,7 +77,7 @@
         </a>
         <form method="post" action="/net-worth/cuentas/{{ account.id }}/eliminar"
           onsubmit="return confirm('¿Eliminar {{ account.name }}?')">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          {{ csrf_field(request) }}
           <button type="submit"
             class="text-xs text-red-400 border border-red-500/20 hover:border-red-500/50 px-3 py-1.5 rounded-xl transition">
             Eliminar
@@ -115,10 +115,8 @@
       </div>
       <div class="flex items-center gap-2">
         <form method="post" action="/net-worth/deudas/{{ debt.id }}/saldo" class="flex-1 flex gap-2">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
-          <input type="number" name="balance" step="0.01" min="0" required placeholder="Nuevo saldo"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+          {{ csrf_field(request) }}
+          {{ input("balance", type="number", placeholder="Nuevo saldo", size="xs", required=true, step="0.01", min="0") }}
           <button type="submit"
             class="shrink-0 text-xs text-sky-400 border border-sky-500/20 hover:border-sky-500/50 px-3 py-2 rounded-xl transition">
             Actualizar
@@ -132,7 +130,7 @@
         </a>
         <form method="post" action="/net-worth/deudas/{{ debt.id }}/eliminar"
           onsubmit="return confirm('¿Eliminar {{ debt.name }}?')">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          {{ csrf_field(request) }}
           <button type="submit"
             class="text-xs text-red-400 border border-red-500/20 hover:border-red-500/50 px-3 py-1.5 rounded-xl transition">
             Eliminar

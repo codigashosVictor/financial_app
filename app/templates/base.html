@@ -563,24 +563,46 @@
     }
 
     // ── Mensajes por tipo de acción ──────────────────────────────
+    // ':id' representa un segmento dinámico (uuid) en la ruta, p.ej. '/cards/:id/editar'
     const ACTION_MESSAGES = {
       // Gastos
       '/expenses/nuevo': { msg: 'Guardando gasto...', sub: 'Calculando periodo de TDC' },
+      '/expenses/efectivo/nuevo': { msg: 'Guardando gasto...', sub: 'Descontando de tu cuenta' },
       '/expenses/scan/guardar': { msg: 'Guardando ticket...', sub: 'Asignando a tu tarjeta' },
       '/expenses/ocr': { msg: 'Analizando con Gemini ✨', sub: 'Extrayendo datos del ticket' },
+      '/expenses/:id/eliminar': { msg: 'Eliminando gasto...', sub: '' },
       // Ingresos
       '/income/nuevo': { msg: 'Guardando ingreso...', sub: 'Actualizando flujo de caja' },
+      '/income/configurar-nomina': { msg: 'Guardando nómina...', sub: '' },
+      '/income/:id/ajustar': { msg: 'Ajustando ingreso...', sub: '' },
+      '/income/:id/eliminar': { msg: 'Eliminando ingreso...', sub: '' },
       '/income/': { msg: 'Actualizando ingresos...', sub: '' },
       // Tarjetas
       '/cards/nuevo': { msg: 'Creando tarjeta...', sub: 'Configurando fechas de corte' },
-      '/cards/editar': { msg: 'Actualizando tarjeta...', sub: 'Guardando cambios' },
+      '/cards/:id/editar': { msg: 'Actualizando tarjeta...', sub: 'Guardando cambios' },
+      '/cards/:id/eliminar': { msg: 'Eliminando tarjeta...', sub: '' },
+      // Pagos de tarjeta
+      '/card-payments/:id/eliminar': { msg: 'Eliminando pago...', sub: '' },
       // Suscripciones
       '/subscriptions/nuevo': { msg: 'Guardando suscripción...', sub: 'Generando cargo del mes actual' },
-      '/subscriptions/toggle': { msg: 'Actualizando...', sub: '' },
-      '/subscriptions/eliminar': { msg: 'Eliminando...', sub: '' },
+      '/subscriptions/:id/toggle': { msg: 'Actualizando...', sub: '' },
+      '/subscriptions/:id/eliminar': { msg: 'Eliminando...', sub: '' },
       // MSI
       '/installments/nuevo': { msg: 'Creando plan MSI...', sub: 'Calculando cuotas mensuales' },
-      '/installments/eliminar': { msg: 'Eliminando plan...', sub: 'Borrando gastos generados' },
+      '/installments/:id/eliminar': { msg: 'Eliminando plan...', sub: 'Borrando gastos generados' },
+      // Presupuestos
+      '/budgets/save': { msg: 'Guardando presupuesto...', sub: '' },
+      '/budgets/copy': { msg: 'Copiando presupuesto...', sub: '' },
+      // Net worth — cuentas
+      '/net-worth/cuentas/nueva': { msg: 'Creando cuenta...', sub: '' },
+      '/net-worth/cuentas/:id/editar': { msg: 'Actualizando cuenta...', sub: '' },
+      '/net-worth/cuentas/:id/eliminar': { msg: 'Eliminando cuenta...', sub: '' },
+      '/net-worth/cuentas/:id/saldo': { msg: 'Actualizando saldo...', sub: '' },
+      // Net worth — deudas
+      '/net-worth/deudas/nueva': { msg: 'Creando deuda...', sub: '' },
+      '/net-worth/deudas/:id/editar': { msg: 'Actualizando deuda...', sub: '' },
+      '/net-worth/deudas/:id/eliminar': { msg: 'Eliminando deuda...', sub: '' },
+      '/net-worth/deudas/:id/saldo': { msg: 'Actualizando saldo...', sub: '' },
       // IA
       '/ai/analyze': { msg: 'Consultando a Gemini ✨', sub: 'Analizando tus finanzas...' },
       // Mi mes financiero
@@ -590,10 +612,21 @@
     }
 
     function getActionMessage(url) {
+      const path = url.split('?')[0]
       for (const [key, val] of Object.entries(ACTION_MESSAGES)) {
-        if (url.includes(key)) return val
+        if (key.includes(':id')) {
+          // Segmento dinámico (uuid) entre segmentos fijos de la ruta
+          const pattern = new RegExp(key.split(':id').map(escapeRegExp).join('[^/]+') + '$')
+          if (pattern.test(path)) return val
+        } else if (path.includes(key)) {
+          return val
+        }
       }
       return { msg: 'Guardando...', sub: 'Por favor espera' }
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     }
 
     // ── Interceptar todos los formularios ───────────────────────

@@ -1,0 +1,15 @@
+{#
+  Select con el estilo de los formularios. Las opciones van en el cuerpo del call.
+  Uso:
+    {% call select("card_id", required=true) %}
+      {% for card in cards %}<option value="{{ card.id }}">{{ card.name }}</option>{% endfor %}
+    {% endcall %}
+#}
+{% import "components/atoms/field_styles.html" as fs %}
+
+{% macro select(name, size="md", width="w-full", class="") -%}
+<select name="{{ name }}"{{ fs.field_attrs(kwargs) }}
+  class="{{ width }} {{ fs.FIELD_BASE }} {{ fs.FIELD_SIZES[size] }} {{ fs.FIELD_PX[size] }} {{ class }}">
+  {{ caller() }}
+</select>
+{%- endmacro %}

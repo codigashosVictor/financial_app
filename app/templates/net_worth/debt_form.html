@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
 {% block title %}{{ "Editar" if debt else "Nueva" }} Deuda{% endblock %}
 
 {% block content %}
@@ -22,45 +28,30 @@
   {% endif %}
 
   <form method="post" class="space-y-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    {{ csrf_field(request) }}
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Nombre de la deuda</label>
-      <input type="text" name="name" required value="{{ debt.name if debt else '' }}"
-        placeholder="Ej: Préstamo auto, Hipoteca casa..."
-        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                          focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
-    </div>
+    {% call panel() %}
+      {{ field_label("Nombre de la deuda") }}
+      {{ input("name", value=debt.name if debt, placeholder="Ej: Préstamo auto, Hipoteca casa...", required=true) }}
+    {% endcall %}
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Tipo</label>
-      <select name="type" required
-        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                          focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+    {% call panel() %}
+      {{ field_label("Tipo") }}
+      {% call select("type", required=true) %}
         {% for t in debt_types %}
         <option value="{{ t }}" {{ "selected" if debt and debt.type==t else "" }}>{{ t }}</option>
         {% endfor %}
-      </select>
-    </div>
+      {% endcall %}
+    {% endcall %}
 
     {% if not debt %}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">
-        Saldo actual <span class="text-slate-600">(opcional)</span>
-      </label>
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-        <input type="number" name="balance" step="0.01" min="0" placeholder="0.00"
-          class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
-      </div>
-    </div>
+    {% call panel() %}
+      {{ field_label("Saldo actual", optional=true) }}
+      {{ input("balance", type="number", prefix="$", placeholder="0.00", step="0.01", min="0") }}
+    {% endcall %}
     {% endif %}
 
-    <button type="submit"
-      class="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3.5 rounded-xl transition">
-      {{ "Guardar cambios" if debt else "Crear deuda" }}
-    </button>
+    {{ button("Guardar cambios" if debt else "Crear deuda") }}
   </form>
 </div>
 {% endblock %}

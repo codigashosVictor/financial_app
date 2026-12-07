@@ -12,6 +12,13 @@ templates = configure_templates(Jinja2Templates(directory="app/templates"))
 def require_user(request: Request):
     return request.session.get("user")
 
+def validate_card_days(cut_day: int, payment_due_day: int) -> Optional[str]:
+    if not (1 <= cut_day <= 31):
+        return "El día de corte debe estar entre 1 y 31."
+    if not (1 <= payment_due_day <= 31):
+        return "El día límite de pago debe estar entre 1 y 31."
+    return None
+
 @router.get("/", response_class=HTMLResponse)
 async def cards_list(request: Request):
     user = require_user(request)
@@ -54,19 +61,28 @@ async def card_create(
     if not user:
         return RedirectResponse("/login", status_code=302)
 
+    submitted = {
+        "name": name, "cut_day": cut_day,
+        "payment_due_day": payment_due_day, "credit_limit": credit_limit,
+    }
+
+    error = validate_card_days(cut_day, payment_due_day)
+    if error:
+        return templates.TemplateResponse("cards/form.html", {
+            "request": request, "user": user, "card": submitted, "error": error
+        })
+
     try:
         supabase = get_supabase(user["access_token"])
         supabase.table("credit_cards").insert({
             "user_id": user["id"],
-            "name": name,
-            "cut_day": cut_day,
-            "payment_due_day": payment_due_day,
-            "credit_limit": credit_limit,
+            **submitted,
         }).execute()
         return RedirectResponse("/cards/", status_code=302)
-    except Exception as e:
+    except Exception:
         return templates.TemplateResponse("cards/form.html", {
-            "request": request, "user": user, "card": None, "error": str(e)
+            "request": request, "user": user, "card": submitted,
+            "error": "No se pudo guardar la tarjeta. Intenta de nuevo."
         })
 
 @router.get("/{card_id}/editar", response_class=HTMLResponse)
@@ -95,13 +111,29 @@ async def card_update(
     if not user:
         return RedirectResponse("/login", status_code=302)
 
-    supabase = get_supabase(user["access_token"])
-    supabase.table("credit_cards").update({
-        "name": name, "cut_day": cut_day,
+    submitted = {
+        "id": card_id, "name": name, "cut_day": cut_day,
         "payment_due_day": payment_due_day, "credit_limit": credit_limit,
-    }).eq("id", card_id).eq("user_id", user["id"]).execute()
+    }
 
-    return RedirectResponse("/cards/", status_code=302)
+    error = validate_card_days(cut_day, payment_due_day)
+    if error:
+        return templates.TemplateResponse("cards/form.html", {
+            "request": request, "user": user, "card": submitted, "error": error
+        })
+
+    try:
+        supabase = get_supabase(user["access_token"])
+        supabase.table("credit_cards").update({
+            "name": name, "cut_day": cut_day,
+            "payment_due_day": payment_due_day, "credit_limit": credit_limit,
+        }).eq("id", card_id).eq("user_id", user["id"]).execute()
+        return RedirectResponse("/cards/", status_code=302)
+    except Exception:
+        return templates.TemplateResponse("cards/form.html", {
+            "request": request, "user": user, "card": submitted,
+            "error": "No se pudieron guardar los cambios. Intenta de nuevo."
+        })
 
 @router.post("/{card_id}/eliminar")
 async def card_delete(request: Request, card_id: str, _csrf: None = Depends(verify_csrf)):

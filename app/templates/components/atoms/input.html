@@ -1,25 +1,29 @@
 {#
-  Input de texto/número con el estilo de los formularios.
-  `prefix` muestra un símbolo dentro del campo (p. ej. "$" para montos).
-  Atributos extra (required, step, min, x-model...) se pasan como kwargs;
-  un valor `true` se renderiza como atributo booleano.
+  Input con el estilo de los formularios.
+  - `prefix` muestra un símbolo dentro del campo (p. ej. "$" para montos).
+  - `size`: md | sm | xs (ver field_styles.html). `width` reemplaza w-full (p. ej. "w-24").
+  - Atributos extra (required, step, min, x-model, @input...) se pasan como kwargs;
+    `true` se renderiza como atributo booleano y `false`/`none` se omite.
+    Para atributos con caracteres especiales: **{"x-model": "total", ":value": "ocr.amount"}
+  - `name` puede ser none para inputs que solo usan x-model (no se envían en el form).
   Uso: {{ input("amount", type="number", prefix="$", placeholder="0.00", step="0.01", min="0", required=true) }}
 #}
-{% macro input(name, type="text", value=none, placeholder="", prefix=none, class="") -%}
+{% import "components/atoms/field_styles.html" as fs %}
+
+{% macro input(name, type="text", value=none, placeholder=none, prefix=none, size="md", width="w-full", class="") -%}
 {%- set attrs -%}
-  {%- for attr, val in kwargs.items() if val is not false and val is not none -%}
-    {{ " " }}{{ attr }}{% if val is not sameas true %}="{{ val }}"{% endif %}
-  {%- endfor -%}
+  {%- if value is not none %} value="{{ value }}"{% endif -%}
+  {%- if placeholder %} placeholder="{{ placeholder }}"{% endif -%}
+  {{- fs.field_attrs(kwargs) -}}
 {%- endset -%}
-{%- set base = "w-full bg-slate-800 border border-slate-700 rounded-xl py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition" -%}
 {% if prefix %}
 <div class="relative">
   <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">{{ prefix }}</span>
-  <input type="{{ type }}" name="{{ name }}"{% if value is not none %} value="{{ value }}"{% endif %} placeholder="{{ placeholder }}"
-    class="{{ base }} pl-8 pr-4 {{ class }}"{{ attrs }}>
+  <input type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{{ attrs }}
+    class="{{ width }} {{ fs.FIELD_BASE }} {{ fs.FIELD_SIZES[size] }} pl-8 pr-4 {{ class }}">
 </div>
 {% else %}
-<input type="{{ type }}" name="{{ name }}"{% if value is not none %} value="{{ value }}"{% endif %} placeholder="{{ placeholder }}"
-  class="{{ base }} px-4 {{ class }}"{{ attrs }}>
+<input type="{{ type }}"{% if name %} name="{{ name }}"{% endif %}{{ attrs }}
+  class="{{ width }} {{ fs.FIELD_BASE }} {{ fs.FIELD_SIZES[size] }} {{ fs.FIELD_PX[size] }} {{ class }}">
 {% endif %}
 {%- endmacro %}

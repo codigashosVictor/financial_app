@@ -1,10 +1,19 @@
 {#
   Etiqueta de campo.
+  - `optional` agrega "— opcional"; `hint` agrega una aclaración en gris ("— ¿Qué día...?").
+  - `tone`: default (etiqueta principal) | muted (campo dentro de una sección con título).
   Uso: {{ field_label("Notas", optional=true) }}
+       {{ field_label("Día de corte", hint="¿Qué día del mes cierra tu estado de cuenta?", tone="muted") }}
 #}
-{% macro field_label(text, optional=false, for_=none, spacing="mb-2") -%}
-<label{% if for_ %} for="{{ for_ }}"{% endif %} class="block text-xs font-medium text-slate-400 {{ spacing }}">
+{% set LABEL_TONES = {
+  "default": "font-medium text-slate-400",
+  "muted":   "text-slate-500",
+} %}
+
+{% macro field_label(text, optional=false, hint=none, tone="default", for_=none, spacing="mb-2") -%}
+<label{% if for_ %} for="{{ for_ }}"{% endif %} class="block text-xs {{ LABEL_TONES[tone] }} {{ spacing }}">
   {{- text -}}
   {%- if optional %} <span class="text-slate-600">— opcional</span>{% endif -%}
+  {%- if hint %} <span class="text-slate-600 ml-1">— {{ hint }}</span>{% endif -%}
 </label>
 {%- endmacro %}

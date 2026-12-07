@@ -1,3 +1,4 @@
+{% from "components/atoms/csrf.html" import csrf_field %}
 <!DOCTYPE html>
 <html lang="es" class="dark">
 
@@ -51,7 +52,7 @@
       {% endif %}
 
       <form method="post" action="/login" @submit="loading = true">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        {{ csrf_field(request) }}
         <!-- Email -->
         <div class="mb-4">
           <label class="block text-xs font-medium text-slate-400 mb-2">Correo electrónico</label>

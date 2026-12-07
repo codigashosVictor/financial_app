@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
 {% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
 {% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Nueva Suscripción{% endblock %}
 
@@ -23,39 +27,32 @@
   <form method="post" class="space-y-4">
     {{ csrf_field(request) }}
 
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Nombre</label>
-        <input type="text" name="name" required placeholder="Netflix, Spotify, iCloud..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                              placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("Nombre") }}
+        {{ input("name", placeholder="Netflix, Spotify, iCloud...", required=true) }}
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Tarjeta</label>
-        <select name="card_id" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                               focus:outline-none focus:border-sky-500 transition">
-          {% for card in cards %}
-          <option value="{{ card.id }}">{{ card.name }}</option>
+        {{ field_label("Tarjeta") }}
+        {% call select("card_id", required=true) %}
+          {% for c in cards %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
           {% endfor %}
-        </select>
+        {% endcall %}
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Monto mensual</label>
-          <div class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-            <input type="number" name="amount" required step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-7 pr-3 py-3 text-sm text-white
-                                      focus:outline-none focus:border-sky-500 transition">
-          </div>
+          {{ field_label("Monto mensual") }}
+          {{ input("amount", type="number", prefix="$", placeholder="0.00", required=true, step="0.01", min="0") }}
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Día de cargo</label>
-          <input type="number" name="charge_day" required min="1" max="31" placeholder="15" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                                  text-center font-bold focus:outline-none focus:border-sky-500 transition">
+          {{ field_label("Día de cargo") }}
+          {{ input("charge_day", type="number", placeholder="15", class="text-center font-bold", required=true, min="1", max="31") }}
         </div>
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Categoría -->
     {{ category_picker(categories=SUBSCRIPTION_CATEGORIES, selected="Entretenimiento") }}

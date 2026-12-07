@@ -1,4 +1,9 @@
 {% extends "base.html" %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/panel.html" import panel %}
+{% from "components/atoms/select.html" import select %}
 {% block title %}Escanear Ticket{% endblock %}
 
 {% block content %}
@@ -12,6 +17,12 @@
     </a>
     <h2 class="text-xl font-bold text-white">Escanear Ticket</h2>
   </div>
+
+  {% if request.query_params.get('error') %}
+  <div class="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+    No se pudo guardar el gasto escaneado. Vuelve a tomar la foto del ticket e intenta de nuevo.
+  </div>
+  {% endif %}
 
   <!-- Step 1: Captura -->
   <div x-show="step === 1" class="space-y-4">
@@ -73,61 +84,49 @@
     </div>
 
     <form method="post" action="/expenses/scan/guardar" class="space-y-4">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      {{ csrf_field(request) }}
 
       <!-- Tarjeta -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <label class="block text-xs font-medium text-slate-400 mb-2">Tarjeta</label>
-        <select name="card_id" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                               focus:outline-none focus:border-sky-500 transition">
-          {% for card in cards %}
-          <option value="{{ card.id }}">{{ card.name }}</option>
+      {% call panel() %}
+        {{ field_label("Tarjeta") }}
+        {% call select("card_id", required=true) %}
+          {% for c in cards %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
           {% endfor %}
-        </select>
-      </div>
+        {% endcall %}
+      {% endcall %}
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+      {% call panel("p-4 space-y-4") %}
         <!-- Comercio -->
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Comercio</label>
-          <input type="text" name="merchant" :value="ocr.merchant || ''" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                                  focus:outline-none focus:border-sky-500 transition">
+          {{ field_label("Comercio") }}
+          {{ input("merchant", **{":value": "ocr.merchant || ''"}) }}
         </div>
         <!-- Fecha -->
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Fecha</label>
-          <input type="date" name="expense_date" :value="ocr.date || '{{ today }}'" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                                  focus:outline-none focus:border-sky-500 transition">
+          {{ field_label("Fecha") }}
+          {{ input("expense_date", type="date", **{":value": "ocr.date || '" ~ today ~ "'"}) }}
         </div>
         <!-- Monto -->
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Monto total</label>
-          <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-            <input type="number" name="amount" step="0.01" :value="ocr.amount || ''" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white
-                                      focus:outline-none focus:border-sky-500 transition">
-          </div>
+          {{ field_label("Monto total") }}
+          {{ input("amount", type="number", prefix="$", step="0.01", **{":value": "ocr.amount || ''"}) }}
         </div>
         <!-- IVA -->
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Impuestos</label>
-          <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-            <input type="number" name="tax_amount" step="0.01" :value="ocr.tax_amount || 0" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white
-                                      focus:outline-none focus:border-sky-500 transition">
-          </div>
+          {{ field_label("Impuestos") }}
+          {{ input("tax_amount", type="number", prefix="$", step="0.01", **{":value": "ocr.tax_amount || 0"}) }}
         </div>
         <!-- Categoría -->
         <div>
-          <label class="block text-xs font-medium text-slate-400 mb-2">Categoría</label>
-          <select name="category" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                                   focus:outline-none focus:border-sky-500 transition">
+          {{ field_label("Categoría") }}
+          {% call select("category") %}
             {% for cat in ['Alimentación','Carro','Entretenimiento','Salud','Ropa','Tecnología','Hogar','Café','Otro'] %}
             <option value="{{ cat }}" x-bind:selected="ocr.category === '{{ cat }}'">{{ cat }}</option>
             {% endfor %}
-          </select>
+          {% endcall %}
         </div>
-      </div>
+      {% endcall %}
 
       <!-- Confianza OCR -->
       <div x-show="ocr.confidence" class="flex items-center gap-2 px-2">

@@ -18,6 +18,13 @@ templates = configure_templates(Jinja2Templates(directory="app/templates"))
 def require_user(request: Request):
     return request.session.get("user")
 
+def validate_expense_amounts(amount: float, tax_amount: float = 0.0) -> Optional[str]:
+    if amount <= 0:
+        return "El monto debe ser mayor a $0."
+    if tax_amount < 0:
+        return "El impuesto no puede ser negativo."
+    return None
+
 @router.get("/", response_class=HTMLResponse)
 async def expenses_list(request: Request):
     user = require_user(request)
@@ -97,6 +104,28 @@ async def expense_create(
     if not user:
         return RedirectResponse("/login", status_code=302)
 
+    submitted = {
+        "card_id": card_id, "merchant": merchant, "amount": amount,
+        "tax_amount": tax_amount, "category": category, "notes": notes,
+        "expense_date": expense_date,
+    }
+
+    async def rerender(error: str):
+        supabase = get_supabase(user["access_token"])
+        cards_res = supabase.table("credit_cards")\
+            .select("id, name, cut_day")\
+            .eq("user_id", user["id"])\
+            .eq("is_active", True)\
+            .execute()
+        return templates.TemplateResponse("expenses/form.html", {
+            "request": request, "user": user, "cards": cards_res.data or [],
+            "submitted": submitted, "error": error, "today": get_today().isoformat(),
+        })
+
+    error = validate_expense_amounts(amount, tax_amount)
+    if error:
+        return await rerender(error)
+
     supabase = get_supabase(user["access_token"])
 
     # Obtener cut_day de la tarjeta
@@ -105,18 +134,21 @@ async def expense_create(
     exp_date = date.fromisoformat(expense_date)
     billing_period = get_billing_period(exp_date, cut_day)
 
-    supabase.table("expenses").insert({
-        "user_id": user["id"],
-        "card_id": card_id if card_id else None,
-        "merchant": merchant or None,
-        "amount": amount,
-        "tax_amount": tax_amount,
-        "category": category,
-        "notes": notes or None,
-        "expense_date": expense_date,
-        "billing_period": billing_period,
-        "source": "manual",
-    }).execute()
+    try:
+        supabase.table("expenses").insert({
+            "user_id": user["id"],
+            "card_id": card_id if card_id else None,
+            "merchant": merchant or None,
+            "amount": amount,
+            "tax_amount": tax_amount,
+            "category": category,
+            "notes": notes or None,
+            "expense_date": expense_date,
+            "billing_period": billing_period,
+            "source": "manual",
+        }).execute()
+    except Exception:
+        return await rerender("No se pudo guardar el gasto. Intenta de nuevo.")
 
     return RedirectResponse("/expenses/", status_code=302)
 
@@ -157,6 +189,28 @@ async def cash_expense_create(
     if not user:
         return RedirectResponse("/login", status_code=302)
 
+    submitted = {
+        "account_id": account_id, "merchant": merchant, "amount": amount,
+        "category": category, "notes": notes, "expense_date": expense_date,
+    }
+
+    async def rerender(error: str):
+        supabase = get_supabase(user["access_token"])
+        accounts_res = supabase.table("accounts")\
+            .select("id, name")\
+            .eq("user_id", user["id"])\
+            .eq("is_active", True)\
+            .eq("is_liquid", True)\
+            .execute()
+        return templates.TemplateResponse("expenses/cash_form.html", {
+            "request": request, "user": user, "accounts": accounts_res.data or [],
+            "submitted": submitted, "error": error, "today": get_today().isoformat(),
+        })
+
+    error = validate_expense_amounts(amount)
+    if error:
+        return await rerender(error)
+
     supabase = get_supabase(user["access_token"])
     account = get_owned_account(supabase, user["id"], account_id, "id, name", active_only=True)
 
@@ -169,47 +223,40 @@ async def cash_expense_create(
     new_balance = round(current_balance - amount, 2)
 
     if new_balance < 0:
-        accounts_res = supabase.table("accounts")\
-            .select("id, name")\
-            .eq("user_id", user["id"])\
-            .eq("is_active", True)\
-            .eq("is_liquid", True)\
-            .execute()
-        return templates.TemplateResponse("expenses/cash_form.html", {
-            "request": request,
-            "user": user,
-            "accounts": accounts_res.data or [],
-            "error": f"Ese gasto excede el saldo registrado de \"{account['name']}\" (${current_balance:,.2f}). "
-                     f"Corrige el monto o actualiza el saldo de la cuenta en Patrimonio Neto si ya depositaste más.",
-            "today": get_today().isoformat(),
-        })
+        return await rerender(
+            f"Ese gasto excede el saldo registrado de \"{account['name']}\" (${current_balance:,.2f}). "
+            f"Corrige el monto o actualiza el saldo de la cuenta en Patrimonio Neto si ya depositaste más."
+        )
 
     exp_date = date.fromisoformat(expense_date)
     billing_period = exp_date.strftime("%Y-%m")
 
-    supabase.table("expenses").insert({
-        "user_id": user["id"],
-        "card_id": None,
-        "account_id": account_id,
-        "merchant": merchant or None,
-        "amount": amount,
-        "tax_amount": 0,
-        "category": category,
-        "notes": notes or None,
-        "expense_date": expense_date,
-        "billing_period": billing_period,
-        "source": "cash",
-    }).execute()
+    try:
+        supabase.table("expenses").insert({
+            "user_id": user["id"],
+            "card_id": None,
+            "account_id": account_id,
+            "merchant": merchant or None,
+            "amount": amount,
+            "tax_amount": 0,
+            "category": category,
+            "notes": notes or None,
+            "expense_date": expense_date,
+            "billing_period": billing_period,
+            "source": "cash",
+        }).execute()
 
-    # Refleja el gasto de inmediato en el saldo de la cuenta líquida, para
-    # que "Mi Mes Financiero" no dependa de que el usuario actualice el
-    # saldo manualmente cada vez.
-    supabase.table("account_balances").insert({
-        "user_id": user["id"],
-        "account_id": account_id,
-        "balance": new_balance,
-        "snapshot_date": get_today().isoformat(),
-    }).execute()
+        # Refleja el gasto de inmediato en el saldo de la cuenta líquida, para
+        # que "Mi Mes Financiero" no dependa de que el usuario actualice el
+        # saldo manualmente cada vez.
+        supabase.table("account_balances").insert({
+            "user_id": user["id"],
+            "account_id": account_id,
+            "balance": new_balance,
+            "snapshot_date": get_today().isoformat(),
+        }).execute()
+    except Exception:
+        return await rerender("No se pudo guardar el gasto. Intenta de nuevo.")
 
     return RedirectResponse("/expenses/", status_code=302)
 
@@ -263,24 +310,30 @@ async def scan_save(
     if not user:
         return RedirectResponse("/login", status_code=302)
 
+    if validate_expense_amounts(amount, tax_amount):
+        return RedirectResponse("/expenses/scan?error=1", status_code=302)
+
     supabase = get_supabase(user["access_token"])
     card = get_owned_card(supabase, user["id"], card_id, "cut_day")
     cut_day = card["cut_day"]
     exp_date = date.fromisoformat(expense_date)
     billing_period = get_billing_period(exp_date, cut_day)
 
-    supabase.table("expenses").insert({
-        "user_id": user["id"],
-        "card_id": card_id,
-        "merchant": merchant or None,
-        "amount": amount,
-        "tax_amount": tax_amount,
-        "category": category,
-        "notes": notes or None,
-        "expense_date": expense_date,
-        "billing_period": billing_period,
-        "source": "ocr",
-    }).execute()
+    try:
+        supabase.table("expenses").insert({
+            "user_id": user["id"],
+            "card_id": card_id,
+            "merchant": merchant or None,
+            "amount": amount,
+            "tax_amount": tax_amount,
+            "category": category,
+            "notes": notes or None,
+            "expense_date": expense_date,
+            "billing_period": billing_period,
+            "source": "ocr",
+        }).execute()
+    except Exception:
+        return RedirectResponse("/expenses/scan?error=1", status_code=302)
 
     return RedirectResponse("/expenses/", status_code=302)
 

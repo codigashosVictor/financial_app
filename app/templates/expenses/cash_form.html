@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
 {% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
+{% from "components/atoms/textarea.html" import textarea %}
 {% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Gasto en Efectivo{% endblock %}
 
@@ -34,51 +39,43 @@
     {{ csrf_field(request) }}
 
     <!-- Cuenta -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">¿De qué cuenta salió?</label>
-      <select name="account_id" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                           focus:outline-none focus:border-sky-500 transition">
+    {% call panel() %}
+      {{ field_label("¿De qué cuenta salió?") }}
+      {% call select("account_id", required=true) %}
         <option value="">Selecciona una cuenta</option>
         {% for account in accounts %}
-        <option value="{{ account.id }}">{{ account.name }}</option>
+        <option value="{{ account.id }}" {% if submitted and submitted.account_id==account.id %}selected{% endif %}>{{ account.name }}</option>
         {% endfor %}
-      </select>
+      {% endcall %}
       <p class="text-[11px] text-slate-600 mt-2">El monto se restará de inmediato del saldo de esta cuenta.</p>
-    </div>
+    {% endcall %}
 
     <!-- Comercio + Fecha -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">¿En qué gastaste? <span class="text-slate-600">(opcional)</span></label>
-        <input type="text" name="merchant" placeholder="Ej: Tacos, Mercado, Propina..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("¿En qué gastaste?", optional=true) }}
+        {{ input("merchant", value=submitted.merchant if submitted, placeholder="Ej: Tacos, Mercado, Propina...") }}
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Fecha del gasto</label>
-        <input type="date" name="expense_date" required value="{{ today }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                              focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("Fecha del gasto") }}
+        {{ input("expense_date", type="date", value=submitted.expense_date if submitted else today, required=true) }}
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Monto -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Monto</label>
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-        <input type="number" name="amount" required step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white placeholder-slate-500
-                                focus:outline-none focus:border-sky-500 transition">
-      </div>
-    </div>
+    {% call panel() %}
+      {{ field_label("Monto") }}
+      {{ input("amount", type="number", prefix="$", placeholder="0.00", required=true, step="0.01", min="0.01", value=submitted.amount if submitted) }}
+    {% endcall %}
 
     <!-- Categoría -->
-    {{ category_picker(exclude=["Inversión"]) }}
+    {{ category_picker(exclude=["Inversión"], selected=submitted.category if submitted else "Otro") }}
 
     <!-- Notas -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Notas <span class="text-slate-600">— opcional</span></label>
-      <textarea name="notes" rows="2" placeholder="Descripción adicional..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                             focus:outline-none focus:border-sky-500 transition resize-none"></textarea>
-    </div>
+    {% call panel() %}
+      {{ field_label("Notas", optional=true) }}
+      {{ textarea("notes", value=submitted.notes if submitted else "", placeholder="Descripción adicional...") }}
+    {% endcall %}
 
     {{ button("Guardar gasto en efectivo") }}
   </form>

@@ -1,0 +1,10 @@
+{#
+  Textarea con el estilo de los formularios.
+  Uso: {{ textarea("notes", placeholder="Descripción adicional...") }}
+#}
+{% import "components/atoms/field_styles.html" as fs %}
+
+{% macro textarea(name, value="", placeholder=none, rows=2, size="md", class="") -%}
+<textarea name="{{ name }}" rows="{{ rows }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{{ fs.field_attrs(kwargs) }}
+  class="w-full {{ fs.FIELD_BASE }} {{ fs.FIELD_SIZES[size] }} {{ fs.FIELD_PX[size] }} resize-none {{ class }}">{{ value }}</textarea>
+{%- endmacro %}

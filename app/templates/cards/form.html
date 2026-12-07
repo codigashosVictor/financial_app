@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
+{% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
 {% block title %}{{ "Editar" if card else "Nueva" }} Tarjeta{% endblock %}
 
 {% block content %}
@@ -22,65 +28,45 @@
   {% endif %}
 
   <form method="post" class="space-y-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    {{ csrf_field(request) }}
+
     <!-- Nombre -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Nombre de la tarjeta</label>
-      <input type="text" name="name" required value="{{ card.name if card else '' }}"
-        placeholder="Ej: Amex Gold, BBVA Azul..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                          focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
-    </div>
+    {% call panel() %}
+      {{ field_label("Nombre de la tarjeta") }}
+      {{ input("name", value=card.name if card, placeholder="Ej: Amex Gold, BBVA Azul...", required=true) }}
+    {% endcall %}
 
     <!-- Fechas -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Configuración de fechas</p>
 
       <div>
-        <label class="block text-xs text-slate-500 mb-2">
-          Día de corte
-          <span class="text-slate-600 ml-1">— ¿Qué día del mes cierra tu estado de cuenta?</span>
-        </label>
+        {{ field_label("Día de corte", hint="¿Qué día del mes cierra tu estado de cuenta?", tone="muted") }}
         <div class="flex items-center gap-3">
-          <input type="number" name="cut_day" required min="1" max="31" value="{{ card.cut_day if card else '' }}"
-            placeholder="15"
-            class="w-24 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                                  focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition text-center font-bold">
+          {{ input("cut_day", type="number", value=card.cut_day if card, placeholder="15", width="w-24",
+                   class="text-center font-bold", required=true, min="1", max="31") }}
           <span class="text-slate-500 text-sm">de cada mes</span>
         </div>
       </div>
 
       <div>
-        <label class="block text-xs text-slate-500 mb-2">
-          Día límite de pago
-          <span class="text-slate-600 ml-1">— ¿Hasta qué día puedes pagar sin intereses?</span>
-        </label>
+        {{ field_label("Día límite de pago", hint="¿Hasta qué día puedes pagar sin intereses?", tone="muted") }}
         <div class="flex items-center gap-3">
-          <input type="number" name="payment_due_day" required min="1" max="31"
-            value="{{ card.payment_due_day if card else '' }}" placeholder="10"
-            class="w-24 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                                  focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition text-center font-bold">
+          {{ input("payment_due_day", type="number", value=card.payment_due_day if card, placeholder="10", width="w-24",
+                   class="text-center font-bold", required=true, min="1", max="31") }}
           <span class="text-slate-500 text-sm">del mes siguiente</span>
         </div>
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Límite (opcional) -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">
-        Límite de crédito <span class="text-slate-600">(opcional)</span>
-      </label>
-      <div class="relative">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-        <input type="number" name="credit_limit" step="0.01" min="0"
-          value="{{ card.credit_limit if card and card.credit_limit else '' }}" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
-      </div>
-    </div>
+    {% call panel() %}
+      {{ field_label("Límite de crédito", optional=true) }}
+      {{ input("credit_limit", type="number", prefix="$", value=card.credit_limit if card and card.credit_limit,
+               placeholder="0.00", step="0.01", min="0") }}
+    {% endcall %}
 
-    <button type="submit"
-      class="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3.5 rounded-xl transition">
-      {{ "Guardar cambios" if card else "Crear tarjeta" }}
-    </button>
+    {{ button("Guardar cambios" if card else "Crear tarjeta") }}
   </form>
 </div>
 {% endblock %}

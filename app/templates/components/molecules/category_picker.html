@@ -7,12 +7,12 @@
        {{ category_picker(exclude=["Inversión"]) }}
        {{ category_picker(categories=SUBSCRIPTION_CATEGORIES, selected="Entretenimiento") }}
 #}
-{% from "components/atoms/card.html" import card %}
+{% from "components/atoms/panel.html" import panel %}
 {% from "components/atoms/label.html" import field_label %}
 
 {% macro category_picker(categories=none, selected="Otro", exclude=[], name="category", label="Categoría") -%}
 {%- set options = (categories or EXPENSE_CATEGORIES) | rejectattr(0, "in", exclude) | list -%}
-{% call card() %}
+{% call panel() %}
   {{ field_label(label, spacing="mb-3") }}
   <div class="grid grid-cols-4 gap-2" x-data="{ selected: '{{ selected }}' }">
     {% for cat, emoji in options %}

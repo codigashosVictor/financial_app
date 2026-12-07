@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% from "components/atoms/button.html" import button %}
+{% from "components/atoms/panel.html" import panel %}
 {% from "components/atoms/csrf.html" import csrf_field %}
+{% from "components/atoms/input.html" import input %}
+{% from "components/atoms/label.html" import field_label %}
+{% from "components/atoms/select.html" import select %}
+{% from "components/atoms/textarea.html" import textarea %}
 {% from "components/molecules/category_picker.html" import category_picker %}
 {% block title %}Nuevo Gasto{% endblock %}
 
@@ -24,63 +29,48 @@
     {{ csrf_field(request) }}
 
     <!-- Tarjeta -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Tarjeta</label>
-      <select name="card_id" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                           focus:outline-none focus:border-sky-500 transition">
+    {% call panel() %}
+      {{ field_label("Tarjeta") }}
+      {% call select("card_id", required=true) %}
         <option value="">Selecciona una tarjeta</option>
-        {% for card in cards %}
-        <option value="{{ card.id }}">{{ card.name }} (corte día {{ card.cut_day }})</option>
+        {% for c in cards %}
+        <option value="{{ c.id }}" {% if submitted and submitted.card_id==c.id %}selected{% endif %}>{{ c.name }} (corte día {{ c.cut_day }})</option>
         {% endfor %}
-      </select>
-    </div>
+      {% endcall %}
+    {% endcall %}
 
     <!-- Comercio + Fecha -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Comercio</label>
-        <input type="text" name="merchant" placeholder="Ej: Walmart, Uber, Netflix..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                              focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("Comercio") }}
+        {{ input("merchant", value=submitted.merchant if submitted, placeholder="Ej: Walmart, Uber, Netflix...") }}
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Fecha del gasto</label>
-        <input type="date" name="expense_date" required value="{{ today }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white
-                              focus:outline-none focus:border-sky-500 transition">
+        {{ field_label("Fecha del gasto") }}
+        {{ input("expense_date", type="date", value=submitted.expense_date if submitted else today, required=true) }}
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Monto + IVA -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    {% call panel("p-4 space-y-4") %}
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">Monto total</label>
-        <div class="relative">
-          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-          <input type="number" name="amount" required step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white placeholder-slate-500
-                                  focus:outline-none focus:border-sky-500 transition">
-        </div>
+        {{ field_label("Monto total") }}
+        {{ input("amount", type="number", prefix="$", placeholder="0.00", required=true, step="0.01", min="0.01", value=submitted.amount if submitted) }}
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-2">
-          Impuestos (IVA) <span class="text-slate-600">— opcional</span>
-        </label>
-        <div class="relative">
-          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
-          <input type="number" name="tax_amount" step="0.01" min="0" placeholder="0.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-4 py-3 text-sm text-white placeholder-slate-500
-                                  focus:outline-none focus:border-sky-500 transition">
-        </div>
+        {{ field_label("Impuestos (IVA)", optional=true) }}
+        {{ input("tax_amount", type="number", prefix="$", placeholder="0.00", step="0.01", min="0", value=submitted.tax_amount if submitted) }}
       </div>
-    </div>
+    {% endcall %}
 
     <!-- Categoría -->
-    {{ category_picker() }}
+    {{ category_picker(selected=submitted.category if submitted else "Otro") }}
 
     <!-- Notas -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <label class="block text-xs font-medium text-slate-400 mb-2">Notas <span class="text-slate-600">—
-          opcional</span></label>
-      <textarea name="notes" rows="2" placeholder="Descripción adicional..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500
-                             focus:outline-none focus:border-sky-500 transition resize-none"></textarea>
-    </div>
+    {% call panel() %}
+      {{ field_label("Notas", optional=true) }}
+      {{ textarea("notes", value=submitted.notes if submitted else "", placeholder="Descripción adicional...") }}
+    {% endcall %}
 
     {{ button("Guardar gasto") }}
   </form>
