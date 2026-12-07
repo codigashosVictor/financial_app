@@ -4,6 +4,7 @@ from fastapi.templating import Jinja2Templates
 from app.core.csrf import configure_templates, verify_csrf
 from app.db.supabase_client import get_supabase
 from app.core.categories import CATEGORY_NAMES, category_emoji
+from app.core.redirects import redirect_with_toast
 from app.core.clock import today as get_today
 from datetime import date
 
@@ -124,7 +125,7 @@ async def save_budget(
             "period":   period,
         }, on_conflict="user_id,category,period").execute()
 
-    return RedirectResponse(f"/budgets/?period={period}", status_code=302)
+    return redirect_with_toast(f"/budgets/?period={period}", "Presupuesto guardado")
 
 @router.post("/copy")
 async def copy_budget(
@@ -154,7 +155,7 @@ async def copy_budget(
             "period":   to_period,
         }, on_conflict="user_id,category,period").execute()
 
-    return RedirectResponse(f"/budgets/?period={to_period}", status_code=302)
+    return redirect_with_toast(f"/budgets/?period={to_period}", "Presupuesto copiado")
 
 @router.get("/data")
 async def budgets_data(request: Request):

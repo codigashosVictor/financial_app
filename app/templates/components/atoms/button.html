@@ -1,9 +1,11 @@
 {#
   Botón base.
   - `variant`: primary | secondary | danger. `size`: md (formularios dedicados) | sm (formularios dentro de listas).
+  - `href`: si se da, renderiza un <a> con la misma apariencia en vez de un <button> (p.ej. Cancelar).
   Uso: {{ button("Guardar gasto") }}
        {{ button("Guardar ingreso", size="sm") }}
        {{ button("Cancelar", variant="secondary", type="button", **{"x-on:click": "open = false"}) }}
+       {{ button("Cancelar", variant="secondary", href="/cards/") }}
 #}
 {% set BUTTON_VARIANTS = {
   "primary":   "bg-sky-500 hover:bg-sky-400 text-white",
@@ -15,10 +17,18 @@
   "sm": "text-sm font-medium py-2.5",
 } %}
 
-{% macro button(label, type="submit", variant="primary", size="md", full=true, class="") -%}
+{% macro button(label, type="submit", variant="primary", size="md", full=true, class="", href=none) -%}
+{%- if href -%}
+<a href="{{ href }}"
+  class="{{ 'w-full ' if full }}block text-center {{ BUTTON_VARIANTS[variant] }} {{ BUTTON_SIZES[size] }} rounded-xl transition {{ class }}"
+  {%- for attr, value in kwargs.items() %} {{ attr }}="{{ value }}"{% endfor %}>
+  {{ label }}
+</a>
+{%- else -%}
 <button type="{{ type }}"
   class="{{ 'w-full ' if full }}{{ BUTTON_VARIANTS[variant] }} {{ BUTTON_SIZES[size] }} rounded-xl transition {{ class }}"
   {%- for attr, value in kwargs.items() %} {{ attr }}="{{ value }}"{% endfor %}>
   {{ label }}
 </button>
+{%- endif -%}
 {%- endmacro %}

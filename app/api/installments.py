@@ -6,6 +6,7 @@ from app.core.ownership import get_owned_card, get_owned_installment_plan
 from app.db.supabase_client import get_supabase
 from app.core.recurring import generate_installment_expenses, get_installment_status
 from app.core.billing_cycle import get_billing_period
+from app.core.redirects import redirect_with_toast
 from app.core.clock import today as get_today
 from datetime import date
 
@@ -123,7 +124,7 @@ async def plan_create(
     # Generar cuotas inmediatamente
     generate_installment_expenses(supabase, user["id"])
 
-    return RedirectResponse("/installments/", status_code=302)
+    return redirect_with_toast("/installments/", "Plan MSI creado")
 
 @router.post("/{plan_id}/eliminar")
 async def plan_delete(request: Request, plan_id: str, _csrf: None = Depends(verify_csrf)):
@@ -144,4 +145,4 @@ async def plan_delete(request: Request, plan_id: str, _csrf: None = Depends(veri
     supabase.table("installment_plans")\
         .delete().eq("id", plan_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/installments/", status_code=302)
+    return redirect_with_toast("/installments/", "Plan eliminado")

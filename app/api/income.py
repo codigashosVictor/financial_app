@@ -9,6 +9,7 @@ from app.core.cashflow import month_bounds
 from app.core.csrf import configure_templates, verify_csrf
 from app.core.income_projection import ensure_weekly_income_projections, get_or_create_income_rule
 from app.core.ownership import get_owned_income
+from app.core.redirects import redirect_with_toast
 from app.core.clock import today as get_today
 from app.db.supabase_client import get_supabase
 
@@ -108,7 +109,7 @@ async def income_create(
         supabase.table("incomes").insert({"user_id": user["id"], **payload}).execute()
 
     period = income_date[:7]
-    return RedirectResponse(f"/income/?period={period}", status_code=302)
+    return redirect_with_toast(f"/income/?period={period}", "Ingreso guardado")
 
 
 @router.post("/{income_id}/eliminar")
@@ -126,7 +127,7 @@ async def income_delete(
 
     supabase.table("incomes").delete().eq("id", income_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse(f"/income/?period={income['income_date'][:7]}", status_code=302)
+    return redirect_with_toast(f"/income/?period={income['income_date'][:7]}", "Ingreso eliminado")
 
 
 @router.post("/configurar-nomina")
@@ -151,7 +152,7 @@ async def configure_payroll(
         }
     ).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse(f"/income/?period={period}", status_code=302)
+    return redirect_with_toast(f"/income/?period={period}", "Nómina configurada")
 
 
 @router.post("/{income_id}/ajustar")
@@ -183,4 +184,4 @@ async def adjust_income(
         }
     ).eq("id", income_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse(f"/income/?period={income['income_date'][:7]}", status_code=302)
+    return redirect_with_toast(f"/income/?period={income['income_date'][:7]}", "Ingreso ajustado")

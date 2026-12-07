@@ -7,6 +7,7 @@ from app.db.supabase_client import get_supabase
 from app.core.billing_cycle import get_billing_period
 from app.core.net_worth import latest_balance_by_owner
 from app.core.ocr_processor import process_receipt_image
+from app.core.redirects import redirect_with_toast
 from app.core.clock import today as get_today
 from datetime import date
 from typing import Optional
@@ -150,7 +151,7 @@ async def expense_create(
     except Exception:
         return await rerender("No se pudo guardar el gasto. Intenta de nuevo.")
 
-    return RedirectResponse("/expenses/", status_code=302)
+    return redirect_with_toast("/expenses/", "Gasto guardado")
 
 @router.get("/efectivo/nuevo", response_class=HTMLResponse)
 async def cash_expense_new(request: Request):
@@ -258,7 +259,7 @@ async def cash_expense_create(
     except Exception:
         return await rerender("No se pudo guardar el gasto. Intenta de nuevo.")
 
-    return RedirectResponse("/expenses/", status_code=302)
+    return redirect_with_toast("/expenses/", "Gasto guardado")
 
 @router.get("/scan", response_class=HTMLResponse)
 async def scan_page(request: Request):
@@ -335,7 +336,7 @@ async def scan_save(
     except Exception:
         return RedirectResponse("/expenses/scan?error=1", status_code=302)
 
-    return RedirectResponse("/expenses/", status_code=302)
+    return redirect_with_toast("/expenses/", "Gasto guardado")
 
 @router.post("/{expense_id}/eliminar")
 async def expense_delete(request: Request, expense_id: str, _csrf: None = Depends(verify_csrf)):
@@ -350,4 +351,4 @@ async def expense_delete(request: Request, expense_id: str, _csrf: None = Depend
         .eq("user_id", user["id"])\
         .execute()
 
-    return RedirectResponse("/expenses/", status_code=302)
+    return redirect_with_toast("/expenses/", "Gasto eliminado")

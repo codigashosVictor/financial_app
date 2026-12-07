@@ -72,7 +72,10 @@
       {{ textarea("notes", value=submitted.notes if submitted else "", placeholder="Descripción adicional...") }}
     {% endcall %}
 
-    {{ button("Guardar gasto") }}
+    <div class="grid grid-cols-2 gap-3">
+      {{ button("Cancelar", variant="secondary", href="/expenses/") }}
+      {{ button("Guardar gasto") }}
+    </div>
   </form>
 </div>
 {% endblock %}

@@ -10,6 +10,7 @@ from app.core.card_schedule import get_current_cards_pending_total
 from app.core.clock import today as get_today
 from app.core.reports import build_periods
 from app.core.net_worth import calculate_net_worth, build_net_worth_series
+from app.core.redirects import redirect_with_toast
 from app.db.supabase_client import get_supabase
 
 router = APIRouter()
@@ -179,7 +180,7 @@ async def account_create(
             "snapshot_date": get_today().isoformat(),
         }).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Cuenta creada")
 
 
 @router.get("/cuentas/{account_id}/editar", response_class=HTMLResponse)
@@ -212,7 +213,7 @@ async def account_update(
     supabase.table("accounts").update({"name": name, "type": type, "is_liquid": is_liquid is not None})\
         .eq("id", account_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Cuenta actualizada")
 
 
 @router.post("/cuentas/{account_id}/eliminar")
@@ -225,7 +226,7 @@ async def account_delete(request: Request, account_id: str, _csrf: None = Depend
     supabase.table("accounts").update({"is_active": False})\
         .eq("id", account_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Cuenta eliminada")
 
 
 @router.post("/cuentas/{account_id}/saldo")
@@ -247,7 +248,7 @@ async def account_update_balance(
         "snapshot_date": get_today().isoformat(),
     }).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Saldo actualizado")
 
 
 # ── Deudas ─────────────────────────────────────────────────────
@@ -287,7 +288,7 @@ async def debt_create(
             "snapshot_date": get_today().isoformat(),
         }).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Deuda creada")
 
 
 @router.get("/deudas/{debt_id}/editar", response_class=HTMLResponse)
@@ -319,7 +320,7 @@ async def debt_update(
     supabase.table("debts").update({"name": name, "type": type})\
         .eq("id", debt_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Deuda actualizada")
 
 
 @router.post("/deudas/{debt_id}/eliminar")
@@ -332,7 +333,7 @@ async def debt_delete(request: Request, debt_id: str, _csrf: None = Depends(veri
     supabase.table("debts").update({"is_active": False})\
         .eq("id", debt_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Deuda eliminada")
 
 
 @router.post("/deudas/{debt_id}/saldo")
@@ -354,4 +355,4 @@ async def debt_update_balance(
         "snapshot_date": get_today().isoformat(),
     }).execute()
 
-    return RedirectResponse("/net-worth/", status_code=302)
+    return redirect_with_toast("/net-worth/", "Saldo actualizado")

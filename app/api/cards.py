@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from app.core.csrf import configure_templates, verify_csrf
 from app.core.ownership import get_owned_card
+from app.core.redirects import redirect_with_toast
 from app.db.supabase_client import get_supabase
 from typing import Optional
 
@@ -78,7 +79,7 @@ async def card_create(
             "user_id": user["id"],
             **submitted,
         }).execute()
-        return RedirectResponse("/cards/", status_code=302)
+        return redirect_with_toast("/cards/", "Tarjeta creada")
     except Exception:
         return templates.TemplateResponse("cards/form.html", {
             "request": request, "user": user, "card": submitted,
@@ -128,7 +129,7 @@ async def card_update(
             "name": name, "cut_day": cut_day,
             "payment_due_day": payment_due_day, "credit_limit": credit_limit,
         }).eq("id", card_id).eq("user_id", user["id"]).execute()
-        return RedirectResponse("/cards/", status_code=302)
+        return redirect_with_toast("/cards/", "Tarjeta actualizada")
     except Exception:
         return templates.TemplateResponse("cards/form.html", {
             "request": request, "user": user, "card": submitted,
@@ -146,4 +147,4 @@ async def card_delete(request: Request, card_id: str, _csrf: None = Depends(veri
         .update({"is_active": False})\
         .eq("id", card_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/cards/", status_code=302)
+    return redirect_with_toast("/cards/", "Tarjeta eliminada")

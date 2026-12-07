@@ -61,7 +61,10 @@
       </span>
     </label>
 
-    {{ button("Guardar cambios" if account else "Crear cuenta") }}
+    <div class="grid grid-cols-2 gap-3">
+      {{ button("Cancelar", variant="secondary", href="/net-worth/") }}
+      {{ button("Guardar cambios" if account else "Crear cuenta") }}
+    </div>
   </form>
 </div>
 {% endblock %}

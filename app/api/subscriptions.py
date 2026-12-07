@@ -5,6 +5,7 @@ from app.core.csrf import configure_templates, verify_csrf
 from app.core.ownership import get_owned_card, get_owned_subscription
 from app.db.supabase_client import get_supabase
 from app.core.recurring import generate_subscription_expenses
+from app.core.redirects import redirect_with_toast
 from typing import Optional
 
 router = APIRouter()
@@ -87,7 +88,7 @@ async def sub_create(
     # Generar el gasto del periodo actual inmediatamente
     generate_subscription_expenses(supabase, user["id"], user["access_token"])
 
-    return RedirectResponse("/subscriptions/", status_code=302)
+    return redirect_with_toast("/subscriptions/", "Suscripción creada")
 
 @router.post("/{sub_id}/toggle")
 async def sub_toggle(request: Request, sub_id: str, _csrf: None = Depends(verify_csrf)):
@@ -102,7 +103,7 @@ async def sub_toggle(request: Request, sub_id: str, _csrf: None = Depends(verify
         .update({"is_active": new_state})\
         .eq("id", sub_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/subscriptions/", status_code=302)
+    return redirect_with_toast("/subscriptions/", "Suscripción actualizada")
 
 @router.post("/{sub_id}/eliminar")
 async def sub_delete(request: Request, sub_id: str, _csrf: None = Depends(verify_csrf)):
@@ -114,4 +115,4 @@ async def sub_delete(request: Request, sub_id: str, _csrf: None = Depends(verify
     supabase.table("subscriptions")\
         .delete().eq("id", sub_id).eq("user_id", user["id"]).execute()
 
-    return RedirectResponse("/subscriptions/", status_code=302)
+    return redirect_with_toast("/subscriptions/", "Suscripción eliminada")

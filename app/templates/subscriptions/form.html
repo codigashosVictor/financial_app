@@ -57,7 +57,10 @@
     <!-- Categoría -->
     {{ category_picker(categories=SUBSCRIPTION_CATEGORIES, selected="Entretenimiento") }}
 
-    {{ button("Guardar suscripción") }}
+    <div class="grid grid-cols-2 gap-3">
+      {{ button("Cancelar", variant="secondary", href="/subscriptions/") }}
+      {{ button("Guardar suscripción") }}
+    </div>
   </form>
 </div>
 {% endblock %}

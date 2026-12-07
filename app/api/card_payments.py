@@ -4,6 +4,7 @@ from fastapi.templating import Jinja2Templates
 from app.core.csrf import configure_templates, verify_csrf
 from app.core.ownership import get_owned_card, get_owned_card_payment
 from app.core.card_payments import calculate_pending_balance
+from app.core.redirects import redirect_with_toast
 from app.db.supabase_client import get_supabase
 from app.core.clock import today as get_today
 from datetime import date
@@ -89,9 +90,9 @@ async def payment_create(
         "notes":          notes or None,
     }).execute()
 
-    return RedirectResponse(
+    return redirect_with_toast(
         f"/card-payments/{card_id}?period={billing_period}",
-        status_code=302,
+        "Pago registrado",
     )
 
 
@@ -116,7 +117,7 @@ async def payment_delete(
         .eq("user_id", user["id"]) \
         .execute()
 
-    return RedirectResponse(
+    return redirect_with_toast(
         f"/card-payments/{payment['card_id']}?period={payment['billing_period']}",
-        status_code=302,
+        "Pago eliminado",
     )

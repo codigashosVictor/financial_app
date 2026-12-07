@@ -878,6 +878,19 @@
         Push.init()
       }
     })
+
+    // Toast de éxito tras un post-redirect-get (ver app/core/redirects.py)
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search)
+      const toastMsg = params.get('toast')
+      if (toastMsg) {
+        Toast.show(toastMsg)
+        params.delete('toast')
+        const query = params.toString()
+        const cleanUrl = window.location.pathname + (query ? `?${query}` : '')
+        history.replaceState(null, '', cleanUrl)
+      }
+    })
   </script>
 </body>
 
