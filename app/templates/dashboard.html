@@ -4,11 +4,37 @@
 {% block content %}
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
-  #dash-root { font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif; }
+
+  #dash-root {
+    font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  }
+
   #dash-root :focus-visible {
     outline: 2px solid #60a5fa;
     outline-offset: 2px;
     border-radius: 6px;
+  }
+
+  @keyframes dash-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #dash-root .card-anim {
+    animation: dash-card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #dash-root .card-anim {
+      animation: none;
+    }
   }
 </style>
 
@@ -25,7 +51,9 @@
       <button @click="prevPeriod()" aria-label="Periodo anterior" class="w-8 h-8 flex items-center justify-center rounded-xl
                            bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
       </button>
       <div class="text-center">
         <p class="text-xs text-slate-500">Periodo</p>
@@ -35,7 +63,9 @@
                            bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white
                            disabled:opacity-30 disabled:cursor-not-allowed transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
       </button>
     </div>
   </div>
@@ -62,443 +92,525 @@
     </p>
   </div>
 
-  <!-- Hero: gasto total del periodo -->
-  <div class="bg-slate-900 border border-slate-800 border-l-4 border-l-blue-500 rounded-2xl p-5 mb-3">
-    <div class="flex items-start justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2" /></svg>
-        </div>
-        <div>
-          <p class="text-xs text-slate-400">Gastado — periodo <span x-text="selectedPeriod" class="text-slate-300"></span></p>
-          <p class="text-3xl font-bold text-white tracking-tight" x-text="fmt(totalMonth)">$0</p>
-        </div>
-      </div>
-      <div x-show="comparison.total_pct_change !== undefined" class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold shrink-0"
-        :class="comparison.total_direction === 'up' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'">
-        <span x-text="comparison.total_direction === 'up' ? '↑' : '↓'" aria-hidden="true"></span>
-        <span x-text="Math.abs(comparison.total_pct_change || 0) + '%'"></span>
-      </div>
-    </div>
-  </div>
+  <!-- Dashboard layout -->
+  <div class="flex flex-col gap-3 md:gap-4 mb-6">
 
-  <div class="grid grid-cols-3 gap-3 mb-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-      <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2"
-        :class="daysUntilDue <= 5 ? 'bg-red-500/10 text-red-400' : daysUntilDue <= 10 ? 'bg-amber-500/10 text-amber-400' : 'bg-green-500/10 text-green-400'" aria-hidden="true">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>
+    <!-- Fila: Hero + stats -->
+    <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
+
+      <!-- Hero: gasto total del periodo -->
+      <div
+        class="sm:flex-[1.3_1_280px] bg-slate-900 border border-slate-800 border-l-4 border-l-blue-500 rounded-2xl p-5 flex flex-col justify-between shadow-lg shadow-black/30 card-anim">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="18" height="12" rx="2" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">Gastado — periodo <span x-text="selectedPeriod"
+                class="text-slate-300"></span></p>
+            <p class="text-3xl sm:text-4xl font-bold text-white tracking-tight" x-effect="animateNumber($el, totalMonth)">$0</p>
+          </div>
+        </div>
+        <div x-show="comparison.total_pct_change !== undefined"
+          class="flex items-center gap-1.5 self-start px-2 py-1 rounded-lg text-xs font-semibold mt-3"
+          :class="comparison.total_direction === 'up' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'">
+          <span x-text="comparison.total_direction === 'up' ? '↑' : '↓'" aria-hidden="true"></span>
+          <span x-text="Math.abs(comparison.total_pct_change || 0) + '%'"></span>
+          <span class="text-slate-500 font-normal">vs periodo anterior</span>
+        </div>
       </div>
-      <p class="text-xs text-slate-400 mb-0.5">Próx. pago</p>
-      <p class="text-lg font-bold" :class="daysUntilDue <= 5 ? 'text-red-400' :
+
+      <div class="sm:flex-[2_1_300px] grid grid-cols-2 gap-3 md:gap-4">
+
+        <!-- Próx. pago -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg shadow-black/30 card-anim"
+          style="animation-delay: 60ms">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2"
+            :class="daysUntilDue <= 5 ? 'bg-red-500/10 text-red-400' : daysUntilDue <= 10 ? 'bg-amber-500/10 text-amber-400' : 'bg-green-500/10 text-green-400'"
+            aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 3" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-400 mb-0.5">Próx. pago</p>
+          <p class="text-lg font-bold" :class="daysUntilDue <= 5 ? 'text-red-400' :
                        daysUntilDue <= 10 ? 'text-amber-400' : 'text-green-400'"
-        x-text="daysUntilDue > 0 ? daysUntilDue + 'd' : '—'">—</p>
-      <p class="text-xs text-slate-400 truncate" x-text="urgentCard"></p>
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-      <div class="w-8 h-8 rounded-lg bg-green-500/10 text-green-400 flex items-center justify-center mb-2" aria-hidden="true">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8" /><path d="M14 7h7v7" /></svg>
-      </div>
-      <p class="text-xs text-slate-400 mb-0.5">Ingresos</p>
-      <p class="text-lg font-bold text-green-400" x-text="fmt(totalIncome)">$0</p>
-      <p class="text-xs text-slate-400">del periodo</p>
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-      <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2"
-        :class="netCashflow < 0 ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'" aria-hidden="true">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7m0 0L3 11m4-4l4 4" /><path d="M17 7v10m0 0l4-4m-4 4l-4-4" /></svg>
-      </div>
-      <p class="text-xs text-slate-400 mb-0.5">Neto</p>
-      <p class="text-lg font-bold" :class="netCashflow < 0 ? 'text-red-400' : 'text-green-400'"
-         x-text="fmt(netCashflow)">$0</p>
-      <p class="text-xs text-slate-400">ingr. − gastos</p>
-    </div>
-  </div>
+            x-text="daysUntilDue > 0 ? daysUntilDue + 'd' : '—'">—</p>
+          <p class="text-xs text-slate-400 truncate" x-text="urgentCard"></p>
+        </div>
 
-  <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-4 md:items-start mb-4">
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4" :class="hasNetWorthData ? '' : 'md:col-span-2'">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
-        <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8M21 7v6h-6" /></svg>
-        </span>
-        Caja próxima 30 días
-      </h3>
-      <span class="text-xs font-semibold px-2 py-1 rounded-lg"
+        <!-- Ingresos -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg shadow-black/30 card-anim"
+          style="animation-delay: 110ms">
+          <div class="w-8 h-8 rounded-lg bg-green-500/10 text-green-400 flex items-center justify-center mb-2"
+            aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l6-6 4 4 7-8" />
+              <path d="M14 7h7v7" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-400 mb-0.5">Ingresos</p>
+          <p class="text-lg font-bold text-green-400" x-effect="animateNumber($el, totalIncome)">$0</p>
+          <p class="text-xs text-slate-400">del periodo</p>
+        </div>
+
+        <!-- Neto -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg shadow-black/30 card-anim"
+          style="animation-delay: 160ms">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-2"
+            :class="netCashflow < 0 ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'"
+            aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17V7m0 0L3 11m4-4l4 4" />
+              <path d="M17 7v10m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-400 mb-0.5">Neto</p>
+          <p class="text-lg font-bold" :class="netCashflow < 0 ? 'text-red-400' : 'text-green-400'"
+            x-effect="animateNumber($el, netCashflow)">$0</p>
+          <p class="text-xs text-slate-400">ingr. − gastos</p>
+        </div>
+
+        <!-- Patrimonio neto -->
+        <a x-show="hasNetWorthData" href="/net-worth/"
+          class="block bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg shadow-black/30 card-anim hover:border-slate-700 hover:-translate-y-0.5 transition"
+          style="animation-delay: 210ms">
+          <div class="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center mb-2"
+            aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l9 5-9 5-9-5 9-5z" />
+              <path d="M3 13l9 5 9-5" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-400 mb-0.5">Patrimonio</p>
+          <p class="text-lg font-bold" :class="netWorth.net_worth >= 0 ? 'text-green-400' : 'text-red-400'"
+            x-effect="animateNumber($el, netWorth.net_worth)">$0</p>
+          <p class="text-xs text-slate-400">neto</p>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Fila: Caja 30 días + Próximos pagos -->
+    <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
+
+      <!-- Caja próxima 30 días -->
+      <div class="sm:flex-[1.3_1_280px] bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/30 card-anim">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
+            <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"
+              aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 7-8M21 7v6h-6" />
+              </svg>
+            </span>
+            Caja próxima 30 días
+          </h3>
+          <span class="text-xs font-semibold px-2 py-1 rounded-lg"
             :class="cashProjection.is_negative ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'"
             x-text="cashProjection.is_negative ? 'Riesgo de falta de caja' : 'Cobertura positiva'"></span>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Entradas</p>
-        <p class="text-sm font-bold text-green-400" x-text="fmt(cashProjection.income_30d)"></p>
-      </div>
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Salidas</p>
-        <p class="text-sm font-bold text-red-400" x-text="fmt(cashProjection.expenses_30d)"></p>
-      </div>
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Neto 30d</p>
-        <p class="text-sm font-bold" :class="cashProjection.net_30d < 0 ? 'text-red-400' : 'text-green-400'"
-           x-text="fmt(cashProjection.net_30d)"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Patrimonio neto -->
-  <a x-show="hasNetWorthData" href="/net-worth/"
-     class="block bg-slate-900 border border-slate-800 rounded-2xl p-4 hover:border-slate-700 transition md:h-full">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></svg>
         </div>
-        <div>
-          <p class="text-xs text-slate-400 mb-0.5">Patrimonio neto</p>
-          <p class="text-xl font-bold" :class="netWorth.net_worth >= 0 ? 'text-green-400' : 'text-red-400'"
-             x-text="fmt(netWorth.net_worth)"></p>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400 mb-1">Entradas</p>
+            <p class="text-sm font-bold text-green-400" x-effect="animateNumber($el, cashProjection.income_30d)"></p>
+          </div>
+          <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400 mb-1">Salidas</p>
+            <p class="text-sm font-bold text-red-400" x-effect="animateNumber($el, cashProjection.expenses_30d)"></p>
+          </div>
+          <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+            <p class="text-xs text-slate-400 mb-1">Neto 30d</p>
+            <p class="text-sm font-bold" :class="cashProjection.net_30d < 0 ? 'text-red-400' : 'text-green-400'"
+              x-effect="animateNumber($el, cashProjection.net_30d)"></p>
+          </div>
         </div>
       </div>
-      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
-    </div>
-  </a>
-  </div>
 
-  <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-4 md:items-start mb-4">
-  <!-- Próximos pagos -->
-  <div x-show="upcomingPayments.length > 0" class="bg-slate-900 border border-slate-800 rounded-2xl p-4"
-    :class="(isCurrent && projection.days_total > 0) ? '' : 'md:col-span-2'">
-    <h3 class="flex items-center gap-2 text-sm font-semibold text-white mb-3">
-      <span class="w-6 h-6 rounded-md bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-      </span>
-      Próximos pagos
-    </h3>
-    <div class="divide-y divide-slate-800">
-      <template x-for="p in upcomingPayments" :key="p.card">
-        <div class="flex items-center justify-between py-2.5 cursor-pointer"
-          @click="selectedPeriod = p.period; loadData()">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-2 h-2 rounded-full shrink-0" :class="p.days <= 5 ? 'bg-red-500' :
-                                     p.days <= 10 ? 'bg-amber-500' : 'bg-green-500'" aria-hidden="true">
-            </div>
-            <div class="min-w-0">
-              <p class="text-sm font-medium text-white truncate" x-text="p.card"></p>
-              <p class="text-xs text-slate-400">
-                <span x-text="p.due_date"></span> ·
-                <span x-text="p.days + 'd'"></span> ·
-                <span class="text-slate-500" x-text="p.period"></span>
-                <span x-show="p.is_open" class="text-amber-400">· aún acumulando</span>
-              </p>
-            </div>
-          </div>
-          <div class="text-right shrink-0 ml-3">
-            <p class="text-sm font-bold" :class="p.urgent ? 'text-red-400' : 'text-white'" x-text="fmt(p.amount)"></p>
-            <p class="text-xs text-slate-500">a pagar</p>
-          </div>
-        </div>
-      </template>
-    </div>
-  </div>
-
-  <!-- Proyección (solo periodo actual) -->
-  <div x-show="isCurrent && projection.days_total > 0"
-    class="bg-slate-900 border border-slate-800 rounded-2xl p-4"
-    :class="upcomingPayments.length > 0 ? '' : 'md:col-span-2'">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
-        <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6" /></svg>
-        </span>
-        Proyección del mes
-      </h3>
-      <span class="text-xs text-slate-400"
-        x-text="projection.days_elapsed + '/' + projection.days_total + ' días'"></span>
-    </div>
-    <div class="mb-4">
-      <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
-        :aria-valuenow="Math.round(projection.pct_period || 0)" aria-valuemin="0" aria-valuemax="100"
-        aria-label="Progreso del periodo">
-        <div class="h-full bg-blue-500 rounded-full transition-all" :style="`width: ${projection.pct_period}%`"></div>
-      </div>
-    </div>
-    <div class="grid grid-cols-3 gap-2">
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Gastado</p>
-        <p class="text-sm font-bold text-white" x-text="fmt(totalMonth)"></p>
-      </div>
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Proyectado</p>
-        <p class="text-sm font-bold text-amber-400" x-text="fmt(projection.projected)"></p>
-      </div>
-      <div class="bg-slate-800/50 rounded-xl p-3 text-center">
-        <p class="text-xs text-slate-400 mb-1">Promedio/día</p>
-        <p class="text-sm font-bold text-slate-300" x-text="fmt(projection.daily_avg)"></p>
-      </div>
-    </div>
-  </div>
-  </div>
-
-  <!-- Comparativa -->
-  <div x-show="comparison.changes && comparison.changes.length > 0"
-    class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
-        <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><path d="M7 17V7m0 0L3 11m4-4l4 4" /><path d="M17 7v10m0 0l4-4m-4 4l-4-4" /></svg>
-        </span>
-        vs periodo anterior
-      </h3>
-      <div class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold" :class="comparison.total_direction === 'up'
-                     ? 'bg-red-500/10 text-red-400'
-                     : 'bg-green-500/10 text-green-400'">
-        <span x-text="comparison.total_direction === 'up' ? '↑' : '↓'" aria-hidden="true"></span>
-        <span x-text="Math.abs(comparison.total_pct_change) + '%'"></span>
-      </div>
-    </div>
-    <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-800">
-      <div>
-        <p class="text-xs text-slate-400">Periodo anterior</p>
-        <p class="text-sm font-semibold text-slate-300" x-text="fmt(comparison.total_previous)"></p>
-      </div>
-      <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
-      <div class="text-right">
-        <p class="text-xs text-slate-400">Este periodo</p>
-        <p class="text-sm font-semibold text-white" x-text="fmt(comparison.total_current)"></p>
-      </div>
-    </div>
-    <div class="divide-y divide-slate-800/60">
-      <template x-for="item in comparison.changes" :key="item.category">
-        <div class="flex items-center justify-between py-1.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center
-                         text-[10px] font-semibold text-slate-400 shrink-0" x-text="catInitial(item.category)" aria-hidden="true"></span>
-            <span class="text-xs text-slate-300 truncate" x-text="item.category"></span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs text-slate-500" x-text="fmt(item.previous)"></span>
-            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md" :class="item.direction === 'up'
-                                  ? 'bg-red-500/10 text-red-400'
-                                  : 'bg-green-500/10 text-green-400'">
-              <span x-text="item.direction === 'up' ? '↑' : '↓'"></span>
-              <span x-text="Math.abs(item.pct_change) + '%'"></span>
-            </span>
-            <span class="text-xs font-medium text-white w-16 text-right" x-text="fmt(item.current)"></span>
-          </div>
-        </div>
-      </template>
-    </div>
-  </div>
-
-  <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-4 md:items-start mb-6">
-  <!-- Gráfica categorías -->
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
-        <span class="w-6 h-6 rounded-md bg-violet-500/10 text-violet-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M12 4v8l6 3" /></svg>
-        </span>
-        Por categoría
-      </h3>
-      <span class="text-xs text-slate-400" x-text="selectedPeriod"></span>
-    </div>
-    <div x-show="hasCategories" id="chart-category" class="w-full h-52" role="img"
-      :aria-label="'Distribución de gastos por categoría: ' + Object.entries(categoryTotals).map(([c,v]) => c + ' ' + fmt(v)).join(', ')"></div>
-    <div x-show="!hasCategories" class="h-32 flex items-center justify-center text-slate-500 text-sm">
-      Sin gastos en este periodo
-    </div>
-  </div>
-
-  <!-- Gráfica flujo -->
-  <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-    <h3 class="flex items-center gap-2 text-sm font-semibold text-white mb-3">
-      <span class="w-6 h-6 rounded-md bg-green-500/10 text-green-400 flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m6 10V5m6 14v-7" /></svg>
-      </span>
-      Ingresos vs gastos — últimos 6 meses
-    </h3>
-    <div id="chart-flow" class="w-full h-44" role="img" aria-label="Comparativa de ingresos y gastos de los últimos 6 meses"></div>
-  </div>
-  </div>
-
-  <!-- Presupuestos widget -->
-  <div x-show="budgets.length > 0" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
-        <span class="w-6 h-6 rounded-md bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.6" fill="currentColor" /></svg>
-        </span>
-        Presupuestos
-      </h3>
-      <a href="/budgets/" class="text-xs text-blue-400 hover:text-blue-300 transition">
-        Gestionar →
-      </a>
-    </div>
-    <div class="space-y-3">
-      <template x-for="b in budgets" :key="b.category">
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs text-slate-300" x-text="b.category"></span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-medium" :class="b.status==='over' ? 'text-red-400' :
-                                          b.status==='warning' ? 'text-amber-400' : 'text-slate-300'"
-                x-text="fmt(b.spent)"></span>
-              <span class="text-xs text-slate-500" x-text="'/ ' + fmt(b.budgeted)"></span>
-            </div>
-          </div>
-          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
-            :aria-valuenow="Math.round(b.pct || 0)" aria-valuemin="0" aria-valuemax="100"
-            :aria-label="b.category + ' presupuesto'">
-            <div class="h-full rounded-full transition-all" :class="b.status==='over' ? 'bg-red-500' :
-                                     b.status==='warning' ? 'bg-amber-500' : 'bg-green-500'"
-              :style="`width: ${b.pct}%`"></div>
-          </div>
-        </div>
-      </template>
-    </div>
-  </div>
-
-  <div class="space-y-6 md:space-y-0 md:grid md:grid-cols-2 md:gap-4 md:items-start">
-  <div>
-  <!-- Tarjetas -->
-  <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-300 mb-3">
-    <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0" aria-hidden="true">
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18" /></svg>
-    </span>
-    Mis tarjetas
-  </h3>
-  <div class="space-y-3">
-    <template x-if="cards.length === 0">
-      <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-6 text-center">
-        <p class="text-slate-400 text-sm">No tienes tarjetas registradas</p>
-        <a href="/cards/nuevo" class="text-blue-400 text-sm font-medium mt-2 block">
-          + Agregar tarjeta
-        </a>
-      </div>
-    </template>
-    <template x-for="card in cards" :key="card.id">
-      <div class="block bg-slate-900 border border-slate-800 border-l-4 rounded-2xl p-4
-                      hover:border-slate-700 transition"
-        :class="card.is_paid ? 'border-l-green-500' : (card.total || 0) > 0 ? 'border-l-amber-500' : 'border-l-slate-700'">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="font-medium text-white text-sm" x-text="card.name"></p>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Corte <span x-text="card.cut_day"></span> ·
-              Pago <span x-text="card.payment_due_day"></span>
-            </p>
-          </div>
-          <div class="text-right">
-            <p class="text-sm font-semibold text-white" x-text="fmt(card.total || 0)"></p>
-            <p class="text-xs text-slate-400">este periodo</p>
-            <template x-if="card.is_paid && card.pending < 0">
-              <p class="text-xs text-blue-400 font-medium mt-0.5">Saldo a favor</p>
-            </template>
-            <template x-if="card.is_paid && card.pending >= 0">
-              <p class="text-xs text-green-400 font-medium mt-0.5">Pagada</p>
-            </template>
-            <template x-if="!card.is_paid && (card.total || 0) > 0">
-              <p class="text-xs text-amber-400 font-medium mt-0.5"
-                 x-text="'Pendiente ' + fmt(card.pending || 0)"></p>
-            </template>
-          </div>
-        </div>
-        <template x-if="card.credit_limit && card.credit_limit > 0">
-          <div class="mt-3">
-            <div class="flex justify-between text-xs text-slate-500 mb-1">
-              <span>Uso del límite</span>
-              <span x-text="Math.round((card.total/card.credit_limit)*100)+'%'"></span>
-            </div>
-            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
-              :aria-valuenow="Math.round((card.total/card.credit_limit)*100)" aria-valuemin="0" aria-valuemax="100"
-              aria-label="Uso del límite de crédito">
-              <div class="h-full rounded-full transition-all" :class="(card.total/card.credit_limit)>0.8 ? 'bg-red-500' :
-                                         (card.total/card.credit_limit)>0.5 ? 'bg-amber-500' : 'bg-green-500'"
-                :style="`width:${Math.min((card.total/card.credit_limit)*100,100)}%`">
+      <!-- Próximos pagos -->
+      <div x-show="upcomingPayments.length > 0"
+        class="sm:flex-[2_1_300px] bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-white mb-3">
+          <span class="w-6 h-6 rounded-md bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </span>
+          Próximos pagos
+        </h3>
+        <div class="divide-y divide-slate-800">
+          <template x-for="p in upcomingPayments" :key="p.card">
+            <div class="flex items-center justify-between py-2.5 cursor-pointer"
+              @click="selectedPeriod = p.period; loadData()">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-2 h-2 rounded-full shrink-0" :class="p.days <= 5 ? 'bg-red-500' :
+                                       p.days <= 10 ? 'bg-amber-500' : 'bg-green-500'" aria-hidden="true">
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-white truncate" x-text="p.card"></p>
+                  <p class="text-xs text-slate-400">
+                    <span x-text="p.due_date"></span> ·
+                    <span x-text="p.days + 'd'"></span> ·
+                    <span class="text-slate-500" x-text="p.period"></span>
+                    <span x-show="p.is_open" class="text-amber-400">· aún acumulando</span>
+                  </p>
+                </div>
               </div>
+              <div class="text-right shrink-0 ml-3">
+                <p class="text-sm font-bold" :class="p.urgent ? 'text-red-400' : 'text-white'" x-text="fmt(p.amount)">
+                </p>
+                <p class="text-xs text-slate-500">a pagar</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Proyección (solo periodo actual) -->
+    <div x-show="isCurrent && projection.days_total > 0" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
+          <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+            </svg>
+          </span>
+          Proyección del mes
+        </h3>
+        <span class="text-xs text-slate-400"
+          x-text="projection.days_elapsed + '/' + projection.days_total + ' días'"></span>
+      </div>
+      <div class="mb-4">
+        <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
+          :aria-valuenow="Math.round(projection.pct_period || 0)" aria-valuemin="0" aria-valuemax="100"
+          aria-label="Progreso del periodo">
+          <div class="h-full bg-blue-500 rounded-full transition-all" :style="`width: ${projection.pct_period}%`"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+          <p class="text-xs text-slate-400 mb-1">Gastado</p>
+          <p class="text-sm font-bold text-white" x-effect="animateNumber($el, totalMonth)"></p>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+          <p class="text-xs text-slate-400 mb-1">Proyectado</p>
+          <p class="text-sm font-bold text-amber-400" x-effect="animateNumber($el, projection.projected)"></p>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-3 text-center">
+          <p class="text-xs text-slate-400 mb-1">Promedio/día</p>
+          <p class="text-sm font-bold text-slate-300" x-effect="animateNumber($el, projection.daily_avg)"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparativa -->
+    <div x-show="comparison.changes && comparison.changes.length > 0"
+      class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
+          <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17V7m0 0L3 11m4-4l4 4" />
+              <path d="M17 7v10m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </span>
+          vs periodo anterior
+        </h3>
+        <div class="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold" :class="comparison.total_direction === 'up'
+                       ? 'bg-red-500/10 text-red-400'
+                       : 'bg-green-500/10 text-green-400'">
+          <span x-text="comparison.total_direction === 'up' ? '↑' : '↓'" aria-hidden="true"></span>
+          <span x-text="Math.abs(comparison.total_pct_change) + '%'"></span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-800">
+        <div>
+          <p class="text-xs text-slate-400">Periodo anterior</p>
+          <p class="text-sm font-semibold text-slate-300" x-effect="animateNumber($el, comparison.total_previous)"></p>
+        </div>
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+        <div class="text-right">
+          <p class="text-xs text-slate-400">Este periodo</p>
+          <p class="text-sm font-semibold text-white" x-effect="animateNumber($el, comparison.total_current)"></p>
+        </div>
+      </div>
+      <div class="divide-y divide-slate-800/60">
+        <template x-for="item in comparison.changes" :key="item.category">
+          <div class="flex items-center justify-between py-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center
+                           text-[10px] font-semibold text-slate-400 shrink-0" x-text="catInitial(item.category)"
+                aria-hidden="true"></span>
+              <span class="text-xs text-slate-300 truncate" x-text="item.category"></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs text-slate-500" x-text="fmt(item.previous)"></span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md" :class="item.direction === 'up'
+                                    ? 'bg-red-500/10 text-red-400'
+                                    : 'bg-green-500/10 text-green-400'">
+                <span x-text="item.direction === 'up' ? '↑' : '↓'"></span>
+                <span x-text="Math.abs(item.pct_change) + '%'"></span>
+              </span>
+              <span class="text-xs font-medium text-white w-16 text-right" x-text="fmt(item.current)"></span>
             </div>
           </div>
         </template>
-        <div class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
-          <a :href="`/expenses/?card_id=${card.id}&period=${selectedPeriod}`"
-             class="flex-1 text-center text-xs text-slate-400 hover:text-slate-300 transition">
-            Ver gastos
-          </a>
-          <a :href="`/card-payments/${card.id}?period=${selectedPeriod}`"
-             class="flex-1 text-center text-xs text-blue-400 hover:text-blue-300 transition">
-            Ver pagos
-          </a>
+      </div>
+    </div>
+
+    <!-- Fila: Donut categorías + flujo -->
+    <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
+
+      <!-- Gráfica categorías -->
+      <div class="sm:flex-[1_1_300px] bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
+            <span class="w-6 h-6 rounded-md bg-violet-500/10 text-violet-400 flex items-center justify-center shrink-0"
+              aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 4v8l6 3" />
+              </svg>
+            </span>
+            Por categoría
+          </h3>
+          <span class="text-xs text-slate-400" x-text="selectedPeriod"></span>
+        </div>
+        <div x-show="hasCategories" id="chart-category" class="w-full h-52" role="img"
+          :aria-label="'Distribución de gastos por categoría: ' + Object.entries(categoryTotals).map(([c,v]) => c + ' ' + fmt(v)).join(', ')">
+        </div>
+        <div x-show="!hasCategories" class="h-32 flex items-center justify-center text-slate-500 text-sm">
+          Sin gastos en este periodo
         </div>
       </div>
-    </template>
-  </div>
-  </div>
 
-  <div>
-  <!-- Últimos gastos -->
-  <div class="flex items-center justify-between mb-3">
-    <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-300">
-      <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-400 flex items-center justify-center shrink-0" aria-hidden="true">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h6" /></svg>
-      </span>
-      Últimos gastos
-    </h3>
-    <a :href="`/expenses/?period=${selectedPeriod}`" class="text-xs text-blue-400 hover:text-blue-300 transition">Ver
-      todos →</a>
-  </div>
-  <div class="space-y-2 mb-4">
-    <template x-if="recentExpenses.length === 0">
-      <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-6 text-center">
-        <p class="text-slate-400 text-sm">Sin gastos en este periodo</p>
-        <a href="/expenses/nuevo" class="text-blue-400 text-sm font-medium mt-2 block">+ Registrar gasto</a>
+      <!-- Gráfica flujo -->
+      <div class="sm:flex-[1.4_1_340px] bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-white mb-3">
+          <span class="w-6 h-6 rounded-md bg-green-500/10 text-green-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19V9m6 10V5m6 14v-7" />
+            </svg>
+          </span>
+          Ingresos vs gastos — últimos 6 meses
+        </h3>
+        <div id="chart-flow" class="w-full h-44" role="img"
+          aria-label="Comparativa de ingresos y gastos de los últimos 6 meses"></div>
       </div>
-    </template>
-    <template x-for="exp in recentExpenses" :key="exp.id">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3
-                        flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center
-                                justify-center text-xs font-semibold text-slate-400 shrink-0" x-text="catInitial(exp.category)" aria-hidden="true"></div>
-          <div class="min-w-0">
-            <p class="text-sm font-medium text-white truncate" x-text="exp.merchant || 'Sin nombre'"></p>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span class="text-xs text-slate-400" x-text="exp.category || 'Sin categoría'"></span>
-              <template x-if="exp.source !== 'manual'">
-                <span class="text-xs px-1.5 py-0.5 rounded-md" :class="{
-                                          'bg-violet-500/10 text-violet-400': exp.source==='ocr',
-                                          'bg-green-500/10 text-green-400': exp.source==='subscription',
-                                          'bg-amber-500/10 text-amber-400': exp.source==='installment'
-                                      }" x-text="{ocr:'OCR',subscription:'Sub',installment:'MSI'}[exp.source]">
-                </span>
-              </template>
+
+    </div>
+
+    <!-- Presupuestos widget -->
+    <div x-show="budgets.length > 0" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg shadow-black/30 card-anim">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-white">
+          <span class="w-6 h-6 rounded-md bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="12" cy="12" r="0.6" fill="currentColor" />
+            </svg>
+          </span>
+          Presupuestos
+        </h3>
+        <a href="/budgets/" class="text-xs text-blue-400 hover:text-blue-300 transition">
+          Gestionar →
+        </a>
+      </div>
+      <div class="space-y-3">
+        <template x-for="b in budgets" :key="b.category">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-slate-300" x-text="b.category"></span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium" :class="b.status==='over' ? 'text-red-400' :
+                                            b.status==='warning' ? 'text-amber-400' : 'text-slate-300'"
+                  x-text="fmt(b.spent)"></span>
+                <span class="text-xs text-slate-500" x-text="'/ ' + fmt(b.budgeted)"></span>
+              </div>
+            </div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
+              :aria-valuenow="Math.round(b.pct || 0)" aria-valuemin="0" aria-valuemax="100"
+              :aria-label="b.category + ' presupuesto'">
+              <div class="h-full rounded-full transition-all" :class="b.status==='over' ? 'bg-red-500' :
+                                       b.status==='warning' ? 'bg-amber-500' : 'bg-green-500'"
+                :style="`width: ${b.pct}%`"></div>
             </div>
           </div>
-        </div>
-        <div class="text-right shrink-0 ml-3">
-          <p class="text-sm font-semibold text-white" x-text="fmt(exp.amount)"></p>
-          <p class="text-xs text-slate-400" x-text="exp.expense_date"></p>
+        </template>
+      </div>
+    </div>
+
+    <!-- Fila: Tarjetas + Últimos gastos -->
+    <div class="flex flex-col sm:flex-row gap-3 md:gap-4 items-start">
+
+      <!-- Tarjetas -->
+      <div class="w-full sm:flex-[1.5_1_320px]">
+        <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-300 mb-3">
+          <span class="w-6 h-6 rounded-md bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"
+            aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="18" height="12" rx="2" />
+              <path d="M3 10h18" />
+            </svg>
+          </span>
+          Mis tarjetas
+        </h3>
+        <div class="space-y-3">
+          <template x-if="cards.length === 0">
+            <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-6 text-center shadow-lg shadow-black/30 card-anim">
+              <p class="text-slate-400 text-sm">No tienes tarjetas registradas</p>
+              <a href="/cards/nuevo" class="text-blue-400 text-sm font-medium mt-2 block">
+                + Agregar tarjeta
+              </a>
+            </div>
+          </template>
+          <template x-for="(card, cardIdx) in cards" :key="card.id">
+            <div class="block bg-slate-900 border border-slate-800 border-l-4 rounded-2xl p-4
+                          hover:border-slate-700 transition shadow-lg shadow-black/30 card-anim"
+              :class="card.is_paid ? 'border-l-green-500' : (card.total || 0) > 0 ? 'border-l-amber-500' : 'border-l-slate-700'"
+              :style="`animation-delay: ${cardIdx * 60}ms`">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-medium text-white text-sm" x-text="card.name"></p>
+                  <p class="text-xs text-slate-400 mt-0.5">
+                    Corte <span x-text="card.cut_day"></span> ·
+                    Pago <span x-text="card.payment_due_day"></span>
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm font-semibold text-white" x-effect="animateNumber($el, card.total || 0)"></p>
+                  <p class="text-xs text-slate-400">este periodo</p>
+                  <template x-if="card.is_paid && card.pending < 0">
+                    <p class="text-xs text-blue-400 font-medium mt-0.5">Saldo a favor</p>
+                  </template>
+                  <template x-if="card.is_paid && card.pending >= 0">
+                    <p class="text-xs text-green-400 font-medium mt-0.5">Pagada</p>
+                  </template>
+                  <template x-if="!card.is_paid && (card.total || 0) > 0">
+                    <p class="text-xs text-amber-400 font-medium mt-0.5" x-text="'Pendiente ' + fmt(card.pending || 0)">
+                    </p>
+                  </template>
+                </div>
+              </div>
+              <template x-if="card.credit_limit && card.credit_limit > 0">
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs text-slate-500 mb-1">
+                    <span>Uso del límite</span>
+                    <span x-text="Math.round((card.total/card.credit_limit)*100)+'%'"></span>
+                  </div>
+                  <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden" role="progressbar"
+                    :aria-valuenow="Math.round((card.total/card.credit_limit)*100)" aria-valuemin="0"
+                    aria-valuemax="100" aria-label="Uso del límite de crédito">
+                    <div class="h-full rounded-full transition-all" :class="(card.total/card.credit_limit)>0.8 ? 'bg-red-500' :
+                                             (card.total/card.credit_limit)>0.5 ? 'bg-amber-500' : 'bg-green-500'"
+                      :style="`width:${Math.min((card.total/card.credit_limit)*100,100)}%`">
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <div class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+                <a :href="`/expenses/?card_id=${card.id}&period=${selectedPeriod}`"
+                  class="flex-1 text-center text-xs text-slate-400 hover:text-slate-300 transition">
+                  Ver gastos
+                </a>
+                <a :href="`/card-payments/${card.id}?period=${selectedPeriod}`"
+                  class="flex-1 text-center text-xs text-blue-400 hover:text-blue-300 transition">
+                  Ver pagos
+                </a>
+              </div>
+            </div>
+          </template>
         </div>
       </div>
-    </template>
-  </div>
-  </div>
+
+      <!-- Últimos gastos -->
+      <div class="w-full sm:flex-[1_1_280px]">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-300">
+            <span class="w-6 h-6 rounded-md bg-slate-800 text-slate-400 flex items-center justify-center shrink-0"
+              aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" />
+                <path d="M9 8h6M9 12h6" />
+              </svg>
+            </span>
+            Últimos gastos
+          </h3>
+          <a :href="`/expenses/?period=${selectedPeriod}`"
+            class="text-xs text-blue-400 hover:text-blue-300 transition">Ver
+            todos →</a>
+        </div>
+        <div class="space-y-2 mb-4">
+          <template x-if="recentExpenses.length === 0">
+            <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-6 text-center shadow-lg shadow-black/30 card-anim">
+              <p class="text-slate-400 text-sm">Sin gastos en este periodo</p>
+              <a href="/expenses/nuevo" class="text-blue-400 text-sm font-medium mt-2 block">+ Registrar gasto</a>
+            </div>
+          </template>
+          <template x-for="(exp, expIdx) in recentExpenses" :key="exp.id">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3
+                            flex items-center justify-between shadow-lg shadow-black/30 card-anim"
+              :style="`animation-delay: ${expIdx * 60}ms`">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center
+                                    justify-center text-xs font-semibold text-slate-400 shrink-0"
+                  x-text="catInitial(exp.category)" aria-hidden="true"></div>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-white truncate" x-text="exp.merchant || 'Sin nombre'"></p>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="text-xs text-slate-400" x-text="exp.category || 'Sin categoría'"></span>
+                    <template x-if="exp.source !== 'manual'">
+                      <span class="text-xs px-1.5 py-0.5 rounded-md" :class="{
+                                              'bg-violet-500/10 text-violet-400': exp.source==='ocr',
+                                              'bg-green-500/10 text-green-400': exp.source==='subscription',
+                                              'bg-amber-500/10 text-amber-400': exp.source==='installment'
+                                          }" x-text="{ocr:'OCR',subscription:'Sub',installment:'MSI'}[exp.source]">
+                      </span>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 ml-3">
+                <p class="text-sm font-semibold text-white" x-effect="animateNumber($el, exp.amount)"></p>
+                <p class="text-xs text-slate-400" x-text="exp.expense_date"></p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 
 </div>
@@ -651,6 +763,33 @@
 
       fmt(val) {
         return '$' + (val || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })
+      },
+
+      // Anima el texto de un elemento desde su último valor mostrado hasta
+      // el nuevo (efecto "contador"), en vez de reemplazarlo de golpe.
+      animateNumber(el, target) {
+        target = Number(target) || 0
+        const prev = parseFloat(el.dataset.animVal)
+        const start = isNaN(prev) ? 0 : prev
+        if (Math.abs(target - start) < 0.005) {
+          el.textContent = this.fmt(target)
+          el.dataset.animVal = target
+          return
+        }
+        const duration = 700
+        const startTime = performance.now()
+        const gen = (el._animGen = (el._animGen || 0) + 1)
+        const step = (now) => {
+          if (el._animGen !== gen) return
+          const p = Math.min((now - startTime) / duration, 1)
+          const eased = 1 - Math.pow(1 - p, 3)
+          const current = start + (target - start) * eased
+          el.textContent = this.fmt(current)
+          el.dataset.animVal = current
+          if (p < 1) requestAnimationFrame(step)
+          else el.dataset.animVal = target
+        }
+        requestAnimationFrame(step)
       },
 
       // Sin emojis como iconos (regla de accesibilidad/estilo): inicial de la
