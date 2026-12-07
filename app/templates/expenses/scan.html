@@ -121,8 +121,8 @@
         <div>
           {{ field_label("Categoría") }}
           {% call select("category") %}
-            {% for cat in ['Alimentación','Carro','Entretenimiento','Salud','Ropa','Tecnología','Hogar','Café','Otro'] %}
-            <option value="{{ cat }}" x-bind:selected="ocr.category === '{{ cat }}'">{{ cat }}</option>
+            {% for cat, emoji in EXPENSE_CATEGORIES %}
+            <option value="{{ cat }}" x-bind:selected="ocr.category === '{{ cat }}'">{{ emoji }} {{ cat }}</option>
             {% endfor %}
           {% endcall %}
         </div>

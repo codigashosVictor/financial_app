@@ -1,6 +1,7 @@
 import google.generativeai as genai
 import json, base64, logging
 from app.config import settings
+from app.core.categories import CATEGORY_NAMES
 
 logger = logging.getLogger(__name__)
 
@@ -11,21 +12,21 @@ Analiza esta imagen de un ticket/recibo y extrae la información en formato JSON
 Responde ÚNICAMENTE con el JSON puro, sin texto adicional, sin bloques markdown, sin explicaciones.
 
 Formato exacto requerido:
-{
+{{
   "merchant": "nombre del comercio",
   "date": "YYYY-MM-DD",
   "amount": 0.00,
   "tax_amount": 0.00,
-  "category": "una de estas exactas: Alimentación|Carro|Entretenimiento|Salud|Ropa|Tecnología|Hogar|Café|Otro",
+  "category": "una de estas exactas: {categories}",
   "confidence": 0.95
-}
+}}
 
 Reglas:
 - amount debe ser el TOTAL del ticket incluyendo impuestos
 - tax_amount solo los impuestos (IVA, etc.)
 - Si no puedes leer un campo con certeza, usa null
 - La fecha debe estar en formato YYYY-MM-DD
-"""
+""".format(categories="|".join(CATEGORY_NAMES))
 
 async def process_receipt_image(image_bytes: bytes, mime_type: str = "image/jpeg") -> dict:
     """
